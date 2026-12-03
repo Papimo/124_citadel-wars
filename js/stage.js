@@ -2,7 +2,7 @@
    Stage.create() → div; Stage.set/grow/shrink/hit/... animeren. Alles in viewBox 1600×900. */
 const Stage = (() => {
   const NS = 'http://www.w3.org/2000/svg';
-  const G = 770, EK = 6, ETHIN = .4;
+  const G = 770, EK = 4, ETHIN = .4;
   const EIMG = 'assets/engravings/';
   const IM = { turret: ['st-turret.png', 960, 1898], treb: ['st-trebuchet.png', 612, 1024], putto: ['st-putto.jpg', 1280, 834], apple: ['st-apple.png', 960, 896], ruin: ['st-ruins.png', 960, 1129], cumulus: ['st-cumulus.png', 1280, 907] };
   const CR = {
@@ -94,7 +94,7 @@ const Stage = (() => {
     o += `<g class="cw-dangle" style="transform-origin:${ax}px 0px"><line x1="${ax}" y1="0" x2="${ax}" y2="${ay + 14}" stroke="${s.ink}" stroke-width="${s.ow}"/><g filter="url(#ef${u}a)">${crop('apple', CR.apple, ax - aw / 2, ay, aw, aw * 896 / 960)}</g></g>`;
     o += cloud(230, 150, 1, 0) + cloud(760, 70, .8, -5) + cloud(520, 240, .6, -9);
     const pw = 230, [ppw, pph] = px('putto', CR.putto);
-    o += `<g class="e-bob"><g transform="translate(1290 280)"><g filter="url(#ef${u}p)">${crop('putto', CR.putto, -pw / 2, 0, pw, pw * pph / ppw)}</g></g></g>`;
+    o += `<g class="e-bob"><g transform="translate(1060 235)"><g filter="url(#ef${u}p)">${crop('putto', CR.putto, -pw / 2, 0, pw, pw * pph / ppw)}</g></g></g>`;
     const hill = (d, fill) => `<path d="${d}" fill="${fill}" stroke="${s.ink}" stroke-width="${s.ow}" stroke-linejoin="round"/><path d="${d}" fill="url(#eh${u})" opacity="${s.hatch}"/>`;
     o += hill('M-10 610 C200 540 380 580 600 592 S1000 525 1220 568 S1500 540 1610 562 V900 H-10Z', s.far);
     const [rw, rh] = px('ruin', CR.ruin), RW = 210;

@@ -24,9 +24,11 @@
   $('banner').insertAdjacentHTML('afterbegin', RIB);
 
   function roman(n) { const m = [[10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']]; let o = ''; for (const [v, r] of m) while (n >= v) { o += r; n -= v; } return o || '0'; }
+  const RN = { stone: 'Stone', arcana: 'Arcana', arms: 'Arms' };
+  // un = tekort aan grondstof (0/undefined = betaalbaar)
   function cardHTML(id, un) {
     const c = CW.card(id), [f, sz, pos] = ART[id];
-    return `<div class="card cv${un ? ' un' : ''}" style="--rc:${RC[c.res]}"><div class="in"><div class="num">${roman(c.cost)}</div><div class="pic"><div class="img" style="background-image:url(${IMG}${f});background-size:${sz};background-position:${pos}"></div></div><div class="tx"><div>${c.tx}</div></div></div><div class="rib">${RIB}<span${c.name.length > 15 ? ' class="long"' : ''}>${c.name}</span></div><div class="cost"><span>${c.cost}</span></div>${un ? '<div class="lbl">✕ te duur · afleggen</div>' : ''}</div>`;
+    return `<div class="card cv${un ? ' un' : ''}" style="--rc:${RC[c.res]}"><div class="in"><div class="num">${roman(c.cost)}</div><div class="pic"><div class="img" style="background-image:url(${IMG}${f});background-size:${sz};background-position:${pos}"></div></div><div class="tx"><div>${c.tx}</div></div></div><div class="rib">${RIB}<span${c.name.length > 15 ? ' class="long"' : ''}>${c.name}</span></div><div class="cost"><span>${c.cost}</span></div>${un ? `<div class="lbl">nog ${un} ${RN[c.res]} nodig</div>` : ''}</div>`;
   }
   const backHTML = () => `<div class="card cv back"><div class="in"><div class="pic"><div class="img" style="background-image:url(${IMG}st-putto.jpg);background-size:170%;background-position:50% 40%"></div></div><div class="mono">C · W</div></div></div>`;
   function el(html) { const d = document.createElement('div'); d.innerHTML = html; return d.firstElementChild; }
@@ -55,9 +57,9 @@
   function renderHud() {
     [0, 1].forEach(p => { const pl = $('pl' + p); pl.innerHTML = plaqueHTML(p); pl.style.setProperty('--tc', Stage.TEAM[p]); pl.classList.toggle('on', s && s.turn === p && s.winner == null); });
   }
-  function blink(p, key, txt) {
+  function blink(p, key, txt, up = true) {
     const row = $('pl' + p).querySelector(`[data-k="${key}"]`); if (!row) return;
-    row.classList.remove('blink'); void row.offsetWidth; row.classList.add('blink');
+    row.classList.remove('blink', 'up', 'down'); void row.offsetWidth; row.classList.add('blink', up ? 'up' : 'down');
     if (txt) { const f = document.createElement('div'); f.className = 'pfloat'; f.textContent = txt; f.style.top = row.offsetTop + 'px'; $('pl' + p).appendChild(f); setTimeout(() => f.remove(), 1000); }
   }
   function banner(txt) { const b = $('banner'); b.querySelector('span').textContent = txt; b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); }
@@ -77,7 +79,7 @@
     if (handHidden || !s) return;
     const p = owner(), hand = s.hands[p], n = hand.length;
     hand.forEach((id, i) => {
-      const can = CW.canPlay(s, p, i), c = el(cardHTML(id, !can)), f = fanPos(i, n);
+      const can = CW.canPlay(s, p, i), cd = CW.card(id), c = el(cardHTML(id, can ? 0 : Math.max(1, cd.cost - s.pl[p][cd.res]))), f = fanPos(i, n);
       c.style.left = f.x + 'px'; c.style.top = f.y + 'px'; c.style.setProperty('--r', f.r + 'deg');
       c.dataset.i = i; handEl.appendChild(c); hookCard(c, i);
       if (i >= n - fresh) c.animate([{ transform: `translate(${1150 - f.x}px,${760 - f.y}px) rotate(20deg) scale(.6)` }, { transform: `translate(${(1150 - f.x) / 2}px,-60px) rotate(-8deg)` }, { transform: `rotate(${f.r}deg)` }], { duration: 420, delay: (i - (n - fresh)) * 120, easing: 'steps(4)', fill: 'backwards' });
@@ -141,17 +143,17 @@
     for (const e of ev) {
       switch (e.k) {
         case 'turn': banner(turnText()); break;
-        case 'res': shown.pl[e.p][e.r] = e.v; renderHud(); blink(e.p, e.r, e.income ? null : (e.d > 0 ? '+' : '−') + Math.abs(e.d));
+        case 'res': shown.pl[e.p][e.r] = e.v; renderHud(); blink(e.p, e.r, e.income ? null : (e.d > 0 ? '+' : '−') + Math.abs(e.d), e.d > 0);
           if (e.income) { if (!coin) { Sfx.coin(); coin = true; } } else await wait(160); break;
         case 'prod': {
           shown.pl[e.p][e.r] = e.v; renderHud();
           const row = CW.RES.find(r => CW.PROD[r] === e.r);
-          blink(e.p, row, (e.d > 0 ? '+' : '−') + Math.abs(e.d) + ' ' + CW.PROD_NAME[e.r]); Sfx[e.d > 0 ? 'thud' : 'crumble'](3); await wait(520); break;
+          blink(e.p, row, (e.d > 0 ? '+' : '−') + Math.abs(e.d) + ' ' + CW.PROD_NAME[e.r], e.d > 0); Sfx[e.d > 0 ? 'thud' : 'crumble'](3); await wait(520); break;
         }
         case 'cit': case 'bas': {
           shown.pl[e.p][e.k] = e.v;
           if (e.d > 0) await Stage.grow(stage, e.p, e.k, e.d, e.v); else { await Stage.shrink(stage, e.p, e.k, e.d, e.v); if (e.d <= -8) Sfx.yelp(); }
-          renderHud(); break;
+          renderHud(); blink(e.p, e.k, null, e.d > 0); break;
         }
         case 'hit': await Stage.hit(stage, e.p, e.via, e.at); break;
         case 'quake': await Stage.quake(stage); break;
@@ -162,7 +164,12 @@
           log(`${NAMES[e.p]} ${wasDiscard ? 'legt' : 'speelt'} <b>${CW.card(e.id).name}</b>${wasDiscard ? ' af' : ''}`);
           await toTable(c, !srcCard); onTable = c;
           if (wasDiscard) { c.insertAdjacentHTML('beforeend', '<div class="stamp">afgelegd</div>'); Sfx.thud(); await wait(450); }
-          else await wait(250);
+          else if (!srcCard) {  // kaart van de computer: even groot tonen
+            banner(`${NAMES[e.p]} speelt ${CW.card(e.id).name}`);
+            await c.animate([{ transform: 'scale(1.25)' }, { transform: 'scale(1.55)' }], { duration: 240, easing: 'steps(3)', fill: 'forwards' }).finished;
+            await wait(1100);
+            await c.animate([{ transform: 'scale(1.55)' }, { transform: 'scale(1.25)' }], { duration: 200, easing: 'steps(2)', fill: 'forwards' }).finished;
+          } else await wait(250);
           break;
         }
         case 'again': banner('Nog een kaart!'); await wait(500); break;

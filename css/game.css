@@ -42,8 +42,9 @@ html,body{margin:0;height:100%;overflow:hidden;background:radial-gradient(ellips
 .plaque .tab{position:absolute;top:-1px;left:50%;width:46px;height:0;margin-left:-23px;transition:none}
 .plaque.on .tab{height:14px;top:-14px;background:var(--tc);border:1.25px solid var(--k);border-bottom:0;clip-path:polygon(0 0,100% 0,100% 100%,0 100%)}
 .plaque.on{box-shadow:3px 5px 0 #0005,0 0 0 3px var(--tc)}
-.plaque .blink{animation:blink .5s steps(2) 2}
-@keyframes blink{0%{background:#f2d27a}100%{background:transparent}}
+.plaque .blink{animation:blink .5s steps(2) 3}
+.plaque .blink.up{--bl:#9fd08a}.plaque .blink.down{--bl:#e59a8a}
+@keyframes blink{0%{background:var(--bl,#f2d27a)}100%{background:transparent}}
 .plaque .pfloat{position:absolute;right:-6px;font:700 18px Georgia,serif;color:var(--k);animation:pfl 1s steps(5) both;pointer-events:none}
 @keyframes pfl{from{transform:translate(0,0);opacity:1}to{transform:translate(18px,-30px);opacity:0}}
 

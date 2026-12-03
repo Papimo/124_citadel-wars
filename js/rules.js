@@ -86,11 +86,12 @@ const CW = (() => {
   function winCheck(s, first) {
     for (const p of [first, 1 - first]) {
       const me = s.pl[p], op = s.pl[1 - p];
-      if (me.cit >= MAX) return win(s, p, 'Citadel op 100');
-      if (op.cit <= 0) return win(s, p, 'vijandelijke Citadel gevallen');
-      if (s.opts.resWin && RES.every(r => me[r] >= 300)) return win(s, p, '300 van elke grondstof');
+      if (me.cit >= MAX) return win(s, p, `Citadel van ${NM[p]} op 100`);
+      if (op.cit <= 0) return win(s, p, `Citadel van ${NM[1 - p]} gevallen`);
+      if (s.opts.resWin && RES.every(r => me[r] >= 300)) return win(s, p, `${NM[p]} heeft 300 van elke grondstof`);
     }
   }
+  const NM = ['Rood', 'Blauw'];
   function win(s, p, why) { s.winner = p; s.why = why; }
 
   // inkomen aan het begin van de beurt van s.turn
