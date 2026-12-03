@@ -93,7 +93,8 @@ nav button.on{border-color:var(--gold);color:var(--gold)}
 <script>
 const ART = {/*ART*/
 };
-const K = /*K*/, B = /*B*/;
+const K = /*K*/, B = /*B*/, ONLY = /*ONLY*/, IDS = ONLY.length ? ONLY : CW.IDS;
+if (ONLY.length) { document.querySelector('h1').textContent = 'Citadel Wars · kaarten, nieuwe ronde'; document.querySelector('header p').innerHTML = 'Nieuwe kandidaten voor <b>' + ONLY.join(', ') + '</b> (muur en slagveld blijven zoals ze zijn). Klik een optie om te kiezen, sleep/scroll voor de uitsnede. Met <b>Kopieer</b> plak je je keuze in de chat.'; ['muur', 'slag'].forEach(id => document.getElementById(id).hidden = true); document.querySelectorAll('#nav .pill').forEach(a => a.hidden = true); document.querySelector('#kaarten h2 small').textContent = ONLY.length + ' kaarten, optie 0 = huidig + tot 8 nieuwe gravures'; }
 const IMG = '../assets/engravings/', RC = { stone: '#a4532e', arcana: '#2350a0', arms: '#a31d24' };
 const RIB = `<svg viewBox="0 0 160 23" preserveAspectRatio="none"><path d="M0.6 0.6 H159.4 L151 11.5 L159.4 22.4 H0.6 L9 11.5Z" fill="#f5e9cd" stroke="#2a1c0e" stroke-width="1.25" vector-effect="non-scaling-stroke"/></svg>`;
 const roman = n => { const m = [[10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']]; let o = ''; for (const [v, r] of m) while (n >= v) { o += r; n -= v; } return o; };
@@ -116,7 +117,7 @@ function panZoom(box, img, onChange) {
 
 /* ---------- 1 · kaarten ---------- */
 const used = {}; Object.values(ART).forEach(([f, s, p]) => used[f] = (used[f] || 0) + 1);
-CW.IDS.forEach(id => {
+IDS.forEach(id => {
   const c = CW.card(id), row = document.createElement('div'), [f, sz, pos] = ART[id];
   row.className = 'crow'; row.dataset.res = c.res; row.dataset.dup = used[f] > 1 ? 1 : 0;
   row.innerHTML = `<div class="info"><small>${c.res} · kosten ${c.cost}</small><b>${c.name}</b><div class="fx">${c.tx}</div>${used[f] > 1 ? `<div class="hint">nu: ${f} (gedeeld met ${used[f] - 1} andere)</div>` : ''}</div><div class="opts"></div>`;
@@ -198,9 +199,9 @@ FIELDS.forEach(([t, l, p, tg, fn], i) => big($('fields'), 'slagveld', i, t, l, p
 /* ---------- keuze ---------- */
 function render() {
   const lines = [];
-  const cs = CW.IDS.filter(id => pick[id]).map(id => { const v = pick[id]; return v.o ? `${id}: ${v.o} (${v.f}, ${v.sz}, ${v.pos})` : `${id}: 0`; });
+  const cs = IDS.filter(id => pick[id]).map(id => { const v = pick[id]; return v.o ? `${id}: ${v.o} (${v.f}, ${v.sz}, ${v.pos})` : `${id}: 0`; });
   if (cs.length) lines.push('Kaarten — ' + cs.join(' · '));
-  const open = CW.IDS.filter(id => !pick[id]); if (cs.length && open.length) lines.push('Opnieuw zoeken: ' + open.join(', '));
+  const open = IDS.filter(id => !pick[id]); if (cs.length && open.length) lines.push('Opnieuw zoeken: ' + open.join(', '));
   if (pick.muur) lines.push(`Muur: ${pick.muur.o} ${pick.muur.t}${pick.muur.sz ? ` (${pick.muur.sz}, ${pick.muur.pos})` : ''}`);
   if (pick.slagveld) lines.push(`Slagveld: ${pick.slagveld.o} ${pick.slagveld.t}`);
   $('choiceTxt').textContent = lines.join('\n') || 'nog niets gekozen';
