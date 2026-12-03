@@ -3,3 +3,5 @@ node_modules/
 /scratch
 *.log
 .env
+/design/kandidaten
+/design/slagveld

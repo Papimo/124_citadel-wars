@@ -3,7 +3,7 @@
 const Stage = (() => {
   const NS = 'http://www.w3.org/2000/svg';
   const G = 770, EK = 4, ETHIN = .4;
-  const EIMG = 'assets/engravings/';
+  const EIMG = window.CW_EIMG || 'assets/engravings/'; // ontwerppagina's in design/ zetten ../
   const IM = { turret: ['st-turret.png', 960, 1898], treb: ['st-trebuchet.png', 612, 1024], putto: ['st-putto.jpg', 1280, 834], apple: ['st-apple.png', 960, 896], ruin: ['st-ruins.png', 960, 1129], cumulus: ['st-cumulus.png', 1280, 907] };
   const CR = {
     crownL: [.135, .098, .42, .152], bodyL: [.135, .152, .42, .30],
