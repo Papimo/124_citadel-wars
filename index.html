@@ -1,5 +1,28 @@
 <!doctype html>
-<html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Citadel Wars</title>
-<style>html,body{margin:0;height:100%;background:#14110f;color:#e8dcc4;font:20px Georgia,serif;display:grid;place-items:center}</style>
-</head><body><h1>Citadel Wars — binnenkort</h1></body></html>
+<link rel="stylesheet" href="css/game.css">
+</head>
+<body>
+<div id="board">
+  <!-- toneel wordt vooraan ingevoegd door ui.js -->
+  <div class="plaque p0" id="pl0"></div>
+  <div class="plaque p1" id="pl1"></div>
+  <div id="banner"><span>Citadel Wars</span></div>
+  <div id="log"></div>
+  <div id="slot"><div><b>Afleggen</b>sleep een kaart hierheen of rechtsklik erop</div></div>
+  <div id="pile"></div>
+  <div id="tools"><button id="bMenu">☰ menu</button><button id="bSound"></button></div>
+  <div id="hand"></div>
+  <div id="table"></div>
+  <div class="overlay" id="ov"><div class="panel"></div></div>
+</div>
+<script src="js/sfx.js"></script>
+<script src="js/rules.js"></script>
+<script src="js/stage.js"></script>
+<script src="js/ui.js"></script>
+</body>
+</html>

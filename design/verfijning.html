@@ -1,0 +1,735 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Citadel Wars · verfijning ronde 2</title>
+<style>
+:root{--bg:#17130f;--ink:#efe4cc;--dim:#a8977a;--gold:#d9b25a;--line:#3a3127;--k:#2a1c0e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Palatino Linotype","Book Antiqua",Palatino,Georgia,serif;padding-bottom:90px}
+header{padding:36px 40px 10px}
+h1{margin:0;font-size:34px;letter-spacing:.04em;color:var(--gold)}
+header p{margin:6px 0 0;color:var(--dim);max-width:980px}
+section{padding:26px 40px}
+h2{font-size:24px;margin:0 0 4px;color:var(--gold)}
+h2 small{color:var(--dim);font-size:15px;font-weight:normal}
+h3.sub{margin:28px 0 0;color:var(--gold)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(760px,1fr));gap:22px;margin-top:16px}
+.opt{background:#211b15;border:1px solid var(--line);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.opt.chosen{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold) inset}
+.opt h3{margin:4px 0 0;font-size:19px}
+.opt h3 b{color:var(--gold);margin-right:6px}
+.opt p{margin:0;color:var(--dim)}
+.opt ul{margin:0;padding-left:18px;font-size:14px}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag{font:12px system-ui,sans-serif;padding:2px 8px;border-radius:20px;background:#2f271f;color:#cdbb98}
+.tag.warn{background:#4a2a1c;color:#f0b58f}
+.tag.ok{background:#22351f;color:#a9d79a}
+.opt .row{display:flex;gap:8px;margin-top:auto}
+button{font:14px system-ui,sans-serif;background:#3a2f22;color:var(--ink);border:1px solid #5a4a36;border-radius:6px;padding:6px 12px;cursor:pointer}
+button:hover{background:#4a3c2b}
+button.primary{background:var(--gold);color:#1b140c;border-color:var(--gold);font-weight:600}
+button.on{background:#5a4626;border-color:var(--gold)}
+.ctl{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:12px;font:14px system-ui,sans-serif}
+.ctl select{background:#2a221a;color:var(--ink);border:1px solid #5a4a36;padding:5px;border-radius:5px}
+.ctl input[type=range]{width:320px}
+.note{font:13px system-ui,sans-serif;color:var(--dim);margin-top:6px}
+
+/* ---------- stage (overgenomen uit index.html) ---------- */
+.stage{position:relative;aspect-ratio:16/9;overflow:hidden;border-radius:4px}
+.stage svg{display:block;width:100%;height:100%}
+.stage.shake{animation:shake .32s steps(4) 1}
+@keyframes shake{0%{transform:translate(0,0)}25%{transform:translate(-7px,4px) rotate(-.4deg)}50%{transform:translate(6px,-3px) rotate(.3deg)}75%{transform:translate(-3px,2px)}100%{transform:none}}
+.frame-torn{background:#0d0a07;padding:10px}
+.frame-torn.thin{padding:6px;background:#1a140e}
+.cw-cloud{animation:drift 14s steps(28) infinite alternate}
+@keyframes drift{from{transform:translateX(-40px)}to{transform:translateX(60px)}}
+.cw-flag{transform-box:fill-box;transform-origin:0 50%;animation:flap .5s steps(1) infinite}
+@keyframes flap{0%{transform:scaleX(1) skewY(0)}50%{transform:scaleX(.82) skewY(6deg)}}
+.cw-puff{animation:puff 1.2s steps(1) infinite}
+@keyframes puff{0%{opacity:0}33%{opacity:.6}66%{opacity:1}}
+.cw-cheek{transform-box:fill-box;transform-origin:center;animation:cheek 1.2s steps(1) infinite}
+@keyframes cheek{0%{transform:scale(1)}33%{transform:scale(1.25)}66%{transform:scale(1.1)}}
+.cw-arm{transform-box:view-box;animation:swing 4.2s infinite}
+@keyframes swing{0%{transform:rotate(0);animation-timing-function:steps(2)}62%{transform:rotate(0);animation-timing-function:steps(3)}70%{transform:rotate(var(--sw));animation-timing-function:steps(2)}78%{transform:rotate(calc(var(--sw)*.8));animation-timing-function:steps(4)}100%{transform:rotate(0)}}
+.cw-dangle{transform-box:view-box;animation:dangle 2.4s steps(3) infinite alternate}
+@keyframes dangle{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}
+.cw-drop{animation:drop .55s steps(5) 1 both}
+@keyframes drop{from{transform:translateY(-560px) rotate(-14deg)}85%{transform:translateY(0) rotate(4deg)}to{transform:translateY(0) rotate(0)}}
+.cw-float{transform-box:fill-box;transform-origin:center;animation:floaty 1.1s steps(6) 1 both}
+@keyframes floaty{from{transform:translateY(0) rotate(-18deg) scale(.6);opacity:1}40%{transform:translateY(-50px) rotate(12deg) scale(1.3)}to{transform:translateY(-110px) rotate(-6deg) scale(1);opacity:0}}
+.cw-flicker{animation:flick .4s steps(1) infinite}
+@keyframes flick{0%{opacity:.85}50%{opacity:1}}
+
+/* ---------- hand ---------- */
+.hand{display:flex;gap:16px;justify-content:center;padding:22px 6px 34px;background:radial-gradient(ellipse at 50% 120%,#3b2b1b,#1d1611 70%);border-radius:8px;align-items:flex-end;flex-wrap:wrap}
+.card{position:relative;width:160px;height:240px;flex:none;cursor:pointer;transform:rotate(var(--r,0deg));user-select:none}
+.card .lbl{position:absolute;left:50%;bottom:-24px;transform:translateX(-50%);font:12px system-ui,sans-serif;color:#d39b7a;white-space:nowrap}
+
+/* v0 · huidig (B uit ronde 0) */
+.c0{background:var(--rc);border-radius:10px;box-shadow:0 10px 18px #0009;padding:8px;background-image:repeating-linear-gradient(45deg,#ffffff10 0 2px,transparent 2px 7px)}
+.c0 .in{position:absolute;inset:8px;background:#efe0bd;border-radius:70px 70px 6px 6px;border:2px solid #2a1c0e;overflow:hidden}
+.c0 .num{position:absolute;top:10px;left:0;right:0;text-align:center;font:bold 13px Georgia,serif;letter-spacing:.2em;color:#2a1c0e}
+.c0 .pic{position:absolute;left:10px;right:10px;top:30px;height:118px;border-top:2px solid #2a1c0e;border-bottom:2px solid #2a1c0e}
+.c0 .rib{position:absolute;left:-14px;right:-14px;top:154px;height:26px;background:#f7ecd2;border:2px solid #2a1c0e;display:grid;place-items:center;font:bold 11px "Palatino Linotype",Georgia,serif;text-transform:uppercase;color:#2a1c0e;clip-path:polygon(0 0,100% 0,94% 50%,100% 100%,0 100%,6% 50%)}
+.c0 .tx{position:absolute;left:6px;right:6px;top:184px;font:11px/1.15 Georgia,serif;color:#2a1c0e;text-align:center}
+.c0 .cost{position:absolute;top:2px;right:2px;width:34px;height:34px;transform:rotate(45deg);background:#f7ecd2;border:2px solid #2a1c0e;display:grid;place-items:center;z-index:2}
+.c0 .cost span{transform:rotate(-45deg);font:bold 17px Georgia,serif;color:#2a1c0e}
+.c0.un{filter:grayscale(1) brightness(.6) contrast(.9)}
+.ill{display:block;width:100%;height:100%}
+
+/* v1-v4 · gedeelde basis: gravure in boogvenster */
+.cv{border-radius:9px;background-color:var(--rc);padding:7px;box-shadow:0 1px 0 #0004,0 9px 16px #0009}
+.cv::before{content:"";position:absolute;inset:0;border-radius:inherit;background:var(--grain);mix-blend-mode:multiply;opacity:.4;pointer-events:none}
+.cv .in{position:absolute;inset:7px;border-radius:68px 68px 5px 5px;border:1.25px solid var(--k);overflow:hidden;
+  background:radial-gradient(ellipse at 30% 15%,#f8eed6,transparent 65%),radial-gradient(ellipse at 85% 95%,#d8bd8a66,transparent 55%),#efe1bf}
+.cv .in::after{content:"";position:absolute;inset:0;background:var(--grain);mix-blend-mode:multiply;opacity:.22;pointer-events:none}
+.cv .num{position:absolute;top:8px;left:0;right:0;text-align:center;font:600 10px Georgia,serif;letter-spacing:.32em;color:var(--k);padding-left:.32em}
+.cv .pic{position:absolute;left:9px;right:9px;top:24px;height:116px;border-radius:62px 62px 0 0;border:1.25px solid var(--k);overflow:hidden;background:#f6ecd4}
+.cv .img{position:absolute;inset:0;background-repeat:no-repeat;filter:grayscale(1) sepia(.55) contrast(1.15) brightness(1.14);mix-blend-mode:multiply}
+.cv .wash{display:none}
+.cv .rib{position:absolute;left:-13px;right:-13px;top:144px;height:23px;z-index:2}
+.cv .rib svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.cv .rib span{position:absolute;inset:0;display:grid;place-items:center;font:700 10.5px "Palatino Linotype",Georgia,serif;letter-spacing:.06em;text-transform:uppercase;color:var(--k)}
+.cv .tx{position:absolute;left:8px;right:8px;top:171px;bottom:7px;display:grid;place-items:center;text-align:center;font:12.5px/1.2 Georgia,serif;color:var(--k)}
+.cv .tx b{font-weight:700}
+.cv .cost{position:absolute;top:-4px;left:-4px;width:31px;height:31px;transform:rotate(45deg);background:#f5e9cd;border:1.25px solid var(--k);display:grid;place-items:center;z-index:3;box-shadow:1px 2px 0 #0004}
+.cv .cost span{transform:rotate(-45deg);font:700 16px Georgia,serif;color:var(--k)}
+/* onbetaalbaar: alleen binnenkant grijs, kosten blijven leesbaar en worden rood */
+.cv.un{background-color:#6f675d}
+.cv.un .in{filter:grayscale(1) brightness(.82) contrast(.95)}
+.cv.un .cost{background:#f2d6c8;border-color:#8c1c13}
+.cv.un .cost span{color:#8c1c13}
+.cv.un .cost::after{content:"";position:absolute;left:-3px;right:-3px;top:50%;height:1.5px;background:#8c1c13;transform:rotate(-45deg)}
+
+/* v2 · ingekleurd: waterverf die net naast de lijnen ligt */
+.v2 .wash{display:block;position:absolute;inset:0;mix-blend-mode:multiply;opacity:.62;transform:translate(3px,-2px);
+  background:radial-gradient(ellipse 34% 30% at var(--wx,50%) var(--wy,45%),var(--rc) 0 45%,transparent 78%),
+             radial-gradient(ellipse 30% 24% at var(--ox,30%) var(--oy,70%),#d9a441 0 40%,transparent 76%),
+             radial-gradient(ellipse 60% 26% at 50% 4%,#8fb4c6 0 40%,transparent 80%)}
+.v2 .rib svg path{fill:color-mix(in srgb,var(--rc) 18%,#f5e9cd)}
+
+/* v3 · bladgoud */
+.v3::after{content:"";position:absolute;inset:3px;border-radius:7px;border:1.5px solid transparent;
+  background:linear-gradient(135deg,#7a5210,#f6dc8a 20%,#a9781c 40%,#fff0bd 55%,#8a5d12 75%,#e9c25e) border-box;
+  -webkit-mask:linear-gradient(#000 0 0) padding-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
+.v3 .num{background:linear-gradient(90deg,#7a5210,#c99a35,#7a5210);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:700}
+.v3 .cost{background:linear-gradient(135deg,#8a5d12,#f8e09a 30%,#c38d27 60%,#fff0bd);border-color:#4a3006}
+.v3 .cost span{color:#3a2405}
+.v3 .pic{box-shadow:0 0 0 2px #e6c46a,0 0 0 3.25px var(--k)}
+
+/* v4 · marmerpapier */
+.v4{background-image:var(--marble);background-size:cover;background-blend-mode:soft-light}
+.v4 .in{border-radius:68px 68px 3px 3px}
+.v4 .rib svg path{fill:#f5e9cd}
+
+/* ---------- groot vergelijken ---------- */
+.zoomwrap{position:relative;width:460px;height:660px;margin-top:14px}
+.zoomwrap .zl{position:absolute;inset:0;display:grid;place-items:center}
+.zoomwrap .zl .card{transform:scale(2.5)}
+.zoomwrap .zl .card:hover{transform:scale(2.5)}
+.zoomwrap .zbar{position:absolute;top:0;bottom:0;width:3px;background:var(--gold);box-shadow:0 0 8px #000;pointer-events:none}
+
+/* ---------- proefscherm ---------- */
+.proof{position:relative;max-width:1280px;margin-top:14px}
+.proof .stage{width:100%}
+.proof .hud{position:absolute;inset:0;pointer-events:none}
+.proof .plaque{position:absolute;top:22px;width:150px;padding:8px 10px;background:#efe1bf;border:1.25px solid var(--k);border-radius:3px;box-shadow:3px 5px 0 #0005;font:13px/1.35 Georgia,serif;color:var(--k);transform:rotate(var(--r))}
+.proof .plaque b{display:block;font:700 12px "Palatino Linotype",Georgia,serif;letter-spacing:.12em;text-transform:uppercase;border-bottom:1px solid var(--k);margin-bottom:4px}
+.proof .plaque i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;border:1px solid var(--k)}
+.proof .plaque div{display:flex;align-items:center}.proof .plaque span{margin-left:auto;font-variant-numeric:tabular-nums}.proof .plaque small{font-size:10px;opacity:.7;margin-left:3px}
+.proof .phand{position:absolute;left:0;right:0;bottom:-175px;display:flex;justify-content:center;pointer-events:auto}
+.proof .phand .card{margin:0 -14px;transform:translateY(var(--y,0)) rotate(var(--r,0deg));transform-origin:50% 120%}
+.proof .phand .card:hover{z-index:5}
+.proof.below{margin-bottom:200px}
+.flying{position:fixed;z-index:50;pointer-events:none}
+
+
+/* ---------- ronde 2: toneel uit gravures ---------- */
+.egrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(620px,1fr));gap:22px;margin-top:16px}
+.egrid .stage{width:100%}
+.e-rock{transform-box:fill-box;transform-origin:50% 100%;animation:erock 5.2s infinite}
+@keyframes erock{0%,70%{transform:rotate(0);animation-timing-function:steps(2)}76%{transform:rotate(var(--rk));animation-timing-function:steps(3)}86%{transform:rotate(calc(var(--rk)*-.4))}100%{transform:rotate(0)}}
+.e-bob{animation:ebob 3s steps(6) infinite alternate}
+@keyframes ebob{from{transform:translateY(-8px)}to{transform:translateY(10px)}}
+.e-grow{animation:egrow .3s steps(3) 1}
+@keyframes egrow{from{transform:translateY(6px)}to{transform:none}}
+.ctl input.thin{width:160px}
+/* bar */
+.choice{position:fixed;left:0;right:0;bottom:0;background:#0f0c09ee;border-top:1px solid var(--gold);padding:12px 40px;display:flex;gap:16px;align-items:center;z-index:10}
+.choice code{flex:1;font:14px ui-monospace,monospace;color:#f3e3bd;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+</style>
+</head>
+<body>
+<header>
+  <h1>Citadel Wars · verfijning ronde 2</h1>
+  <p>Richting staat vast: <b>Toneel 4 · Gravure-collage</b> en <b>Kaart B · Tarot</b>. Deze ronde gaat over de kaart, met echte oude gravures (publiek domein, bronnen in <code>assets/engravings/CREDITS.md</code>), en een eerste grove toets van alles samen. <b>Ronde 2:</b> kaart B1 staat vast; het toneel wordt nu opgebouwd uit echte gravure-uitknipsels (sectie 3). Alle kaarten staan op ware grootte (160 × 240). Ga er met de muis over voor de hover; de laatste kaart in elke hand kun je niet betalen.</p>
+</header>
+
+<section id="s1">
+  <h2>1 · Kaart <small>Tarot, verfijnd: dunnere lijnen, echte gravure in het boogvenster, meer ruimte voor tekst</small></h2>
+  <div class="grid" id="cards"></div>
+  <h3 class="sub">Groot vergelijken (2,5×)</h3>
+  <div class="ctl">kaart <select id="zCard"></select> links <select id="zA"></select> rechts <select id="zB"></select> <input type="range" id="zR" min="0" max="100" value="50"></div>
+  <div class="zoomwrap" id="zoom"></div>
+</section>
+
+<section id="s2">
+  <h2>2 · Proefscherm <small>grove toets: toneel + hand van 6, klik een kaart om hem te spelen</small></h2>
+  <div class="ctl">
+    toneel <button data-st="huidig">Huidig</button><button data-st="rustig" class="on">Rustiger</button>
+    &nbsp; kaart <select id="pCard"></select>
+  </div>
+  <p class="note" id="stNote"></p>
+  <div class="proof below" id="proof"></div>
+</section>
+
+
+<section id="s3">
+  <h2>3 · Toneel uit gravures <small>ronde 2: echte uitknipsels (publiek domein), rustig, dunne lijnen; torens groeien per segment</small></h2>
+  <div class="ctl">lijnen dunner maken <input type="range" class="thin" id="eThin" min="0" max="1.2" step=".2" value=".4"> <span id="eThinV"></span> <span class="note" style="margin:0">(geldt voor alle varianten; 0 = gravure zoals gedrukt)</span></div>
+  <div class="egrid" id="estages"></div>
+  <h3 class="sub">Proefscherm · toneel + kaart B1</h3>
+  <div class="ctl" id="eBtns">toneel </div>
+  <p class="note" id="eNote"></p>
+  <div class="proof below" id="eproof"></div>
+</section>
+
+<div class="choice"><span>Keuze:</span><code id="choiceTxt">nog niets gekozen</code><button class="primary" id="copy">Kopieer</button></div>
+
+<script>
+/* ---- overgenomen uit index.html (toneel) ---- */
+const NS='http://www.w3.org/2000/svg';
+let UID=0;
+const G=770; // ground line
+
+/* ---------- themes ---------- */
+const THEMES=[
+ {id:'gilt',n:1,name:'Gouden lijst',frame:'frame-gilt',
+  line:'Precies zoals in de spec: een geschilderd landschap met marmeren ruïnes, blazende engeltjes en een vergulde lijst.',
+  pts:['Warme ochtendlucht, olijfgroene heuvels, wit marmer','Twee engeltjes blazen wolken over het veld','Rood tegen blauw: vaandels en daken'],
+  tags:[['past bij de spec','ok'],['middel: SVG-filters','']],
+  sky:['#f7c99b','#9cc6dd'],far:'#93a46b',near:'#6f8a45',ground:'#5b6e35',stone:'#d9d0bd',stoneD:'#9d927c',marble:'#f4efe4',
+  ink:'#2a1d12',ow:3,L:'#b3261e',R:'#2453a6',grain:.22,rough:5,shadow:.42,cloud:'#fffaf0',props:['sun','cherubs','ruins','treb']},
+ {id:'theater',n:2,name:'Poppenkast bij kaarslicht',frame:'frame-black',
+  line:'Een toneel bij avond: fluwelen gordijnen, een maan en sterren aan touwtjes, en voetlicht dat flakkert.',
+  pts:['Het voelt als een voorstelling','Donker, dus de kaarten en getallen springen eruit','Gordijn kan dicht/open bij begin/einde'],
+  tags:[['wijkt af: avond i.p.v. landschap','warn'],['middel','']],
+  sky:['#1b2346','#3c3a6b'],far:'#3e5a63',near:'#2d4a46',ground:'#6b4a2c',stone:'#bdb4a3',stoneD:'#7a7062',marble:'#d8d2c4',
+  ink:'#0d0a08',ow:3,L:'#c2382b',R:'#3e6fd0',grain:.28,rough:4,shadow:.6,cloud:'#c9c6dd',props:['moon','stars','ruins','curtains','planks','footlights','treb']},
+ {id:'ms',n:3,name:'Marge van het manuscript',frame:'frame-none',
+  line:'Alles op perkament, getekend met bruine inkt en ingekleurd met waterverf, zoals tekeningetjes in de kantlijn van een middeleeuws boek.',
+  pts:['Weinig kleuren: sepia, vermiljoen, ultramarijn en bladgoud','Rand met ranken en goudstippen','Slak met lans als grapje in de kantlijn'],
+  tags:[['rustig en leesbaar','ok'],['minder diepte (vlakker)','warn']],
+  sky:['#efe0bd','#e8d4a6'],far:'#c8b27c',near:'#a99357',ground:'#94804a',stone:'#e2d3ae',stoneD:'#8a7650',marble:'#f3e9cf',
+  ink:'#3b2412',ow:2.5,L:'#c0392b',R:'#2a4fa0',grain:.32,rough:3,shadow:.18,cloud:'#f6ecd2',props:['goldsun','ruins','snail','vine','hatch']},
+ {id:'collage',n:4,name:'Gravure-collage',frame:'frame-torn',
+  line:'Gravures uit oude boeken, uitgeknipt en scheef opgeplakt tegen een felle lucht, met dingen die veel te groot zijn: een reuzenappel, een wolk met schaduwlijnen.',
+  pts:['Het meest absurd en komisch','Kruisarcering op alles, zoals een gravure','Gescheurde papierrand als lijst'],
+  tags:[['meeste karakter','ok'],['druk: kaarten moeten rustig blijven','warn']],
+  sky:['#7fc8d8','#bfe3df'],far:'#d8c58f',near:'#c4ad6e',ground:'#a98f52',stone:'#dcd6c8',stoneD:'#8f897c',marble:'#f2eee4',
+  ink:'#15110d',ow:3.5,L:'#d23a2a',R:'#1f62b8',grain:.25,rough:7,shadow:.5,cloud:'#ffffff',props:['apple','cherubs','ruins','hatch','treb','tilt']},
+ {id:'fresco',n:5,name:'Fresco',frame:'frame-none',
+  line:'Een verbleekt muurschilderij in pastel, met kalkstructuur en barsten en een geschilderde stenen boog als lijst.',
+  pts:['Zacht en chic, rustig voor de ogen','Haarscheurtjes en afgebladderde stukken','Engeltjes en ruïnes vervaagd op de achtergrond'],
+  tags:[['minst "papier"','warn'],['zwaarder filter (kalk)','']],
+  sky:['#f1dcc4','#cfdcd6'],far:'#b8c4a4',near:'#9fb08a',ground:'#b79a72',stone:'#e8d8c0',stoneD:'#b29c80',marble:'#f6eee2',
+  ink:'#5a4636',ow:2,L:'#c36b55',R:'#6b8fb3',grain:.15,rough:2,shadow:.22,cloud:'#fbf4ea',props:['sun','cherubs','ruins','arch','plaster','cracks']},
+];
+
+/* ---------- svg helpers ---------- */
+const P=(d,f,t,extra='')=>`<path d="${d}" fill="${f}" stroke="${t.ink}" stroke-width="${t.ow}" stroke-linejoin="round" ${extra}/>`;
+function cloud(x,y,s,t,cls='cw-cloud',delay=0){
+  return `<g transform="translate(${x} ${y}) scale(${s})"><g class="${cls}" style="animation-delay:${delay}s">
+  ${P('M0 40 C-10 10 30 -5 45 15 C55 -15 105 -12 110 18 C135 5 160 25 150 45 C160 60 140 72 120 66 L10 66 C-15 66 -18 48 0 40Z',t.cloud,t,'filter="url(#cut'+t.u+')"')}
+  ${t.props.includes('hatch')?`<path d="M20 60 L120 60 M30 52 L110 52" stroke="${t.ink}" stroke-width="1.2" opacity=".5"/>`:''}
+  </g></g>`;
+}
+function cherub(x,y,flip,t){
+  const sx=flip?-1:1;
+  return `<g transform="translate(${x} ${y}) scale(${sx*1.45} 1.45)" filter="url(#cut${t.u})">
+   ${P('M-30 -10 C-70 -50 -80 -5 -55 10 C-75 15 -60 35 -30 15Z','#fff6ea',t)}
+   ${P('M-25 -2 C-15 30 25 35 30 5 C30 -18 -20 -25 -25 -2Z','#f2c3a6',t)}
+   ${P('M10 -28 m-26 0 a26 26 0 1 0 52 0 a26 26 0 1 0 -52 0',  '#f5cfb2',t)}
+   <path d="M-12 -52 q8 -12 16 0 q8 -12 16 0" fill="none" stroke="${t.ink}" stroke-width="${t.ow}"/>
+   <circle class="cw-cheek" cx="26" cy="-22" r="9" fill="#e9967a" stroke="${t.ink}" stroke-width="2"/>
+   <circle cx="14" cy="-34" r="3" fill="${t.ink}"/>
+   <g class="cw-puff" stroke="${t.ink}" stroke-width="3" stroke-linecap="round" fill="none">
+     <path d="M42 -22 q20 -6 40 0"/><path d="M44 -12 q24 4 48 -2"/><path d="M42 -32 q18 -12 36 -8"/></g>
+  </g>`;
+}
+function tower(x,cit,bas,side,t){
+  const s=4.1, w=150, ch=cit*s, top=G-ch, col=side>0?t.L:t.R, bw=230, bh=bas*s*1.1, bx=x+side*150;
+  let o=`<g filter="url(#cut${t.u})">`;
+  // citadel
+  o+=P(`M${x-w/2} ${G} V${top} H${x+w/2} V${G}Z`,`url(#brick${t.u})`,t);
+  for(let i=0;i<5;i++){const mx=x-w/2+i*32;o+=P(`M${mx} ${top} v-20 h22 v20Z`,`url(#brick${t.u})`,t)}
+  o+=P(`M${x-w/2-14} ${top-20} L${x} ${top-150} L${x+w/2+14} ${top-20}Z`,col,t);
+  o+=`<path d="M${x-30} ${top-60} L${x} ${top-150} M${x+30} ${top-60} L${x} ${top-150}" stroke="${t.ink}" stroke-width="1.5" opacity=".5"/>`;
+  o+=`<line x1="${x}" y1="${top-150}" x2="${x}" y2="${top-215}" stroke="${t.ink}" stroke-width="${t.ow+1}"/>`;
+  o+=`<g class="cw-flag">${P(`M${x} ${top-215} C${x+side*20} ${top-225} ${x+side*40} ${top-200} ${x+side*70} ${top-208} L${x+side*55} ${top-192} L${x+side*70} ${top-176} C${x+side*40} ${top-170} ${x+side*20} ${top-190} ${x} ${top-182}Z`,col,t)}</g>`;
+  o+=P(`M${x-16} ${top+70} v-24 a16 16 0 0 1 32 0 v24Z`,t.ink,t);
+  o+=P(`M${x-14} ${G} v-44 a14 14 0 0 1 28 0 v44Z`,t.ink,t);
+  // bastion
+  o+=P(`M${bx-bw/2} ${G} V${G-bh} H${bx+bw/2} V${G}Z`,`url(#brick${t.u})`,t);
+  for(let i=0;i<7;i++){const mx=bx-bw/2+i*35;o+=P(`M${mx} ${G-bh} v-16 h22 v16Z`,`url(#brick${t.u})`,t)}
+  o+=`</g>`;
+  // banner on wall
+  o+=`<g filter="url(#cut${t.u})">${P(`M${bx-20} ${G-bh+6} h40 v44 l-20 -12 l-20 12Z`,col,t)}</g>`;
+  return o;
+}
+function treb(x,side,t,delay){
+  const py=G-120, sw=side>0?'-120deg':'120deg';
+  return `<g filter="url(#cut${t.u})">
+   ${P(`M${x-50} ${G} L${x} ${py} L${x+50} ${G}Z M${x-30} ${G-50} H${x+30}`,'none',t)}
+   <path d="M${x-50} ${G} L${x} ${py} L${x+50} ${G}" fill="none" stroke="#7a5230" stroke-width="10"/>
+   <g class="cw-arm" style="transform-origin:${x}px ${py}px;--sw:${sw};animation-delay:${delay}s">
+     <path d="M${x+side*-110} ${py-30} L${x+side*50} ${py+12}" stroke="#6b4426" stroke-width="12" stroke-linecap="round"/>
+     <path d="M${x+side*-110} ${py-30} L${x+side*50} ${py+12}" stroke="${t.ink}" stroke-width="2" fill="none"/>
+     ${P(`M${x+side*30} ${py+8} h${side*40} v44 h${-side*40}Z`,t.stoneD,t)}
+     ${P(`M${x+side*-110} ${py-30} m-10 0 a10 10 0 1 0 20 0 a10 10 0 1 0 -20 0`,t.stone,t)}
+   </g>
+   <circle cx="${x}" cy="${py}" r="7" fill="#d8a73c" stroke="${t.ink}" stroke-width="2"/>
+  </g>`;
+}
+function ruins(t){
+  const col=(x,h)=>`${P(`M${x-22} ${700} V${700-h} H${x+22} V700Z`,t.marble,t)}<path d="M${x-8} 698 V${702-h} M${x+8} 698 V${702-h}" stroke="${t.ink}" stroke-width="1.4" opacity=".45"/>${P(`M${x-30} ${700-h} h60 v-14 h-60Z`,t.marble,t)}`;
+  return `<g filter="url(#cut${t.u})">${col(700,170)}${col(800,110)}${col(900,190)}
+   ${P('M655 520 L950 498 L952 520 L657 542Z',t.marble,t)}
+   ${P('M770 705 l40 -14 l26 18 l-50 8Z',t.marble,t)}
+   ${P('M672 700 H928 v14 H672Z',t.stoneD,t)}</g>`;
+}
+function props(t){
+  let o='';const p=t.props;
+  if(p.includes('sun'))o+=`<g filter="url(#cut${t.u})">${P('M1180 140 m-55 0 a55 55 0 1 0 110 0 a55 55 0 1 0 -110 0','#ffd77a',t)}</g>`;
+  if(p.includes('goldsun')){let r='';for(let i=0;i<16;i++){const a=i*Math.PI/8;r+=`<path d="M${1180+Math.cos(a)*62} ${150+Math.sin(a)*62} L${1180+Math.cos(a+.1)*(i%2?90:110)} ${150+Math.sin(a+.1)*(i%2?90:110)} L${1180+Math.cos(a+.2)*62} ${150+Math.sin(a+.2)*62}" fill="url(#gold${t.u})" stroke="${t.ink}" stroke-width="1.5"/>`}
+    o+=`<g class="cw-flicker">${r}</g>${P('M1180 150 m-55 0 a55 55 0 1 0 110 0 a55 55 0 1 0 -110 0',`url(#gold${t.u})`,t)}<path d="M1160 140 q6 -6 12 0 M1190 140 q6 -6 12 0 M1165 172 q15 10 30 0" fill="none" stroke="${t.ink}" stroke-width="2.5"/>`}
+  if(p.includes('moon'))o+=`<g filter="url(#cut${t.u})">${P('M1210 90 a70 70 0 1 0 50 120 a56 56 0 1 1 -50 -120Z','#f3e7b8',t)}</g><line x1="1210" y1="0" x2="1215" y2="92" stroke="#ddd" stroke-width="1.5"/>`;
+  if(p.includes('stars')){[[330,120],[520,70],[980,110],[700,190]].forEach(([x,y],i)=>{o+=`<g class="cw-dangle" style="transform-origin:${x}px 0px;animation-delay:${i*.4}s"><line x1="${x}" y1="0" x2="${x}" y2="${y-18}" stroke="#ddd" stroke-width="1.5"/><g filter="url(#cut${t.u})">${P(`M${x} ${y-20} L${x+6} ${y-6} L${x+20} ${y-4} L${x+9} ${y+6} L${x+13} ${y+20} L${x} ${y+12} L${x-13} ${y+20} L${x-9} ${y+6} L${x-20} ${y-4} L${x-6} ${y-6}Z`,'#f6dd7a',t)}</g></g>`})}
+  if(p.includes('apple'))o+=`<g class="cw-dangle" style="transform-origin:1040px 0px"><line x1="1040" y1="0" x2="1040" y2="120" stroke="${t.ink}" stroke-width="2"/><g filter="url(#cut${t.u})">${P('M1040 130 C980 100 940 160 960 230 C980 300 1030 300 1040 285 C1050 300 1100 300 1120 230 C1140 160 1100 100 1040 130Z','#d6402e',t)}${P('M1040 130 C1050 100 1080 95 1095 105 C1080 125 1055 128 1040 130Z','#5c8a3a',t)}<path d="M985 170 q-15 40 0 80 M1000 160 q-12 50 2 100" stroke="${t.ink}" stroke-width="1.5" fill="none" opacity=".6"/><rect x="960" y="100" width="170" height="210" fill="url(#hatch${t.u})" opacity=".35"/></g></g>`;
+  return o;
+}
+function snail(t){
+  return `<g transform="translate(1440 700)" filter="url(#cut${t.u})">
+   ${P('M-60 20 C-60 0 -40 -4 -20 4 L40 4 C50 -10 60 -20 66 -30 M58 -28 l4 -18 M66 -30 l10 -14','#e2c48a',t)}
+   ${P('M-10 4 m-38 0 a38 38 0 1 1 76 0 a28 28 0 1 1 -56 0 a18 18 0 1 1 36 0','#c98f4e',t)}
+   <path d="M30 -6 L-120 -60" stroke="${t.ink}" stroke-width="4"/>${P('M-120 -60 l14 -2 l-6 12Z',t.L,t)}</g>`;
+}
+function curtains(t){
+  const c=(x,dir)=>{let d=`M${x} 0 H${x+dir*230} C${x+dir*170} 300 ${x+dir*150} 600 ${x+dir*200} 900 H${x}Z`;let folds='';for(let i=1;i<5;i++){const fx=x+dir*i*42;folds+=`<path d="M${fx} 0 C${fx-dir*10} 300 ${fx-dir*20} 600 ${fx} 900" stroke="#3a0607" stroke-width="5" fill="none" opacity=".6"/>`}
+    return P(d,`url(#velvet${t.u})`,t)+folds};
+  return `<g filter="url(#cut${t.u})">${c(0,1)}${c(1600,-1)}${P('M0 0 H1600 V70 C1500 110 1400 70 1300 105 C1200 70 1100 110 1000 75 C900 110 800 70 700 105 C600 70 500 110 400 75 C300 110 200 70 100 105 C50 80 0 95 0 95Z',`url(#velvet${t.u})`,t)}
+  ${Array.from({length:16},(_,i)=>`<circle cx="${50+i*100}" cy="${86+(i%2)*10}" r="7" fill="#d9a836" stroke="${t.ink}" stroke-width="2"/>`).join('')}</g>`;
+}
+function vine(t){
+  let o=`<rect x="22" y="22" width="1556" height="856" fill="none" stroke="${t.L}" stroke-width="6"/><rect x="36" y="36" width="1528" height="828" fill="none" stroke="${t.R}" stroke-width="3"/>`;
+  for(let i=0;i<30;i++){const x=60+i*51;o+=`<circle cx="${x}" cy="29" r="5" fill="url(#gold${t.u})" stroke="${t.ink}" stroke-width="1"/><circle cx="${x}" cy="871" r="5" fill="url(#gold${t.u})" stroke="${t.ink}" stroke-width="1"/>`}
+  o+=`<path d="M29 60 C70 140 0 220 29 300 C60 380 0 460 29 540 C60 620 0 700 29 840" fill="none" stroke="#4d6b2c" stroke-width="4"/><path d="M1571 60 C1530 140 1600 220 1571 300 C1540 380 1600 460 1571 540 C1540 620 1600 700 1571 840" fill="none" stroke="#4d6b2c" stroke-width="4"/>`;
+  [[29,140],[29,380],[29,620],[1571,220],[1571,460],[1571,700]].forEach(([x,y])=>{o+=P(`M${x} ${y} c18 -18 36 -6 26 10 c-8 12 -22 6 -26 -10Z`,'#6f9440',t)});
+  return o;
+}
+function arch(t){
+  return `<path d="M0 0 H1600 V900 H1500 V320 C1500 120 1200 40 800 40 C400 40 100 120 100 320 V900 H0Z" fill="url(#stonepaint${t.u})" stroke="${t.ink}" stroke-width="3"/>
+  <path d="M100 900 V320 C100 120 400 40 800 40 C1200 40 1500 120 1500 320 V900" fill="none" stroke="#e9dccb" stroke-width="10" opacity=".7"/>
+  ${Array.from({length:9},(_,i)=>{const a=Math.PI*(1-i/8),x=800+Math.cos(a)*700,y=330-Math.sin(a)*290;return `<path d="M${x} ${y} L${800+Math.cos(a)*760} ${330-Math.sin(a)*330}" stroke="${t.ink}" stroke-width="2" opacity=".35"/>`}).join('')}`;
+}
+function stageSVG(base){
+  const t={...base,u:++UID};
+  const tilt=t.props.includes('tilt');
+  let defs=`<defs>
+   <linearGradient id="sky${t.u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${t.sky[1]}"/><stop offset="1" stop-color="${t.sky[0]}"/></linearGradient>
+   <linearGradient id="gold${t.u}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8a5d12"/><stop offset=".35" stop-color="#ffe39a"/><stop offset=".6" stop-color="#c38d27"/><stop offset="1" stop-color="#fff0bd"/></linearGradient>
+   <linearGradient id="velvet${t.u}" x1="0" x2="1"><stop offset="0" stop-color="#5e0b0e"/><stop offset=".5" stop-color="#a3161b"/><stop offset="1" stop-color="#5e0b0e"/></linearGradient>
+   <pattern id="stonepaint${t.u}" width="120" height="60" patternUnits="userSpaceOnUse"><rect width="120" height="60" fill="#cdb79a"/><path d="M0 30 H120 M60 0 V30 M0 30 V60 M120 30 V60" stroke="#9c8466" stroke-width="2" opacity=".6"/></pattern>
+   <pattern id="brick${t.u}" width="32" height="20" patternUnits="userSpaceOnUse"><rect width="32" height="20" fill="${t.stone}"/><path d="M0 0.5 H32 M0 10.5 H32 M16 0 V10 M0 10 V20 M32 10 V20" stroke="${t.stoneD}" stroke-width="1.6"/>${t.props.includes('hatch')?`<path d="M2 18 l6 -6 M20 8 l6 -6" stroke="${t.ink}" stroke-width=".9" opacity=".55"/>`:''}</pattern>
+   <pattern id="hatch${t.u}" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><path d="M0 0 V9" stroke="${t.ink}" stroke-width="1.3"/></pattern>
+   <pattern id="xhatch${t.u}" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(20)"><path d="M0 0 V14 M0 0 H14" stroke="${t.ink}" stroke-width="1"/></pattern>
+   <filter id="cut${t.u}" x="-10%" y="-10%" width="125%" height="130%"><feTurbulence type="fractalNoise" baseFrequency=".04" numOctaves="2" seed="${t.u}" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="${t.rough}" xChannelSelector="R" yChannelSelector="G" result="d"/><feDropShadow in="d" dx="5" dy="8" stdDeviation="1.2" flood-color="#000" flood-opacity="${t.shadow}"/></filter>
+   <filter id="grain${t.u}"><feTurbulence type="fractalNoise" baseFrequency="${t.id==='fresco'?'.012':'.85'}" numOctaves="${t.id==='fresco'?5:3}" stitchTiles="stitch" seed="7"/><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncA type="table" tableValues="0 1"/></feComponentTransfer></filter>
+   <filter id="fibre${t.u}"><feTurbulence type="fractalNoise" baseFrequency=".02 .5" numOctaves="2" seed="3"/><feColorMatrix type="saturate" values="0"/></filter>
+   <filter id="glow${t.u}"><feGaussianBlur stdDeviation="30"/></filter>
+  </defs>`;
+  let o=defs;
+  o+=`<rect width="1600" height="900" fill="url(#sky${t.u})"/>`;
+  if(t.props.includes('hatch')&&t.id==='collage')o+=`<rect width="1600" height="520" fill="url(#hatch${t.u})" opacity=".14"/>`;
+  o+=props(t);
+  o+=cloud(250,170,1,t,'cw-cloud',0)+cloud(820,90,.8,t,'cw-cloud',-5)+cloud(560,250,.6,t,'cw-cloud',-9);
+  if(t.props.includes('cherubs')){o+=(t.oneCherub?'':cherub(130,140,false,t))+cherub(1470,320,true,t)}
+  o+=`<g filter="url(#cut${t.u})">${P('M-10 610 C200 520 380 575 600 590 S1000 510 1220 565 S1500 530 1610 560 V900 H-10Z',t.far,t)}</g>`;
+  if(t.props.includes('hatch'))o+=`<path d="M-10 610 C200 520 380 575 600 590 S1000 510 1220 565 S1500 530 1610 560 V900 H-10Z" fill="url(#hatch${t.u})" opacity=".3"/>`;
+  if(t.props.includes('ruins'))o+=ruins(t);
+  o+=`<g filter="url(#cut${t.u})">${P('M-10 720 C250 660 520 705 800 690 S1300 650 1610 700 V900 H-10Z',t.near,t)}</g>`;
+  if(t.props.includes('hatch'))o+=`<path d="M-10 720 C250 660 520 705 800 690 S1300 650 1610 700 V900 H-10Z" fill="url(#xhatch${t.u})" opacity=".22"/>`;
+  if(t.props.includes('planks')){o+=`<rect x="0" y="${G}" width="1600" height="${900-G}" fill="#6b4a2c" stroke="${t.ink}" stroke-width="3"/>`;for(let i=0;i<9;i++)o+=`<line x1="0" y1="${G+8+i*15}" x2="1600" y2="${G+8+i*15}" stroke="#3d2814" stroke-width="2"/>`}
+  else o+=`<g filter="url(#cut${t.u})">${P(`M-10 ${G} C400 ${G-12} 1200 ${G+10} 1610 ${G-4} V910 H-10Z`,t.ground,t)}</g>`;
+  if(t.props.includes('snail'))o+=snail(t);
+  if(t.props.includes('treb'))o+=treb(560,1,t,0)+treb(1040,-1,t,-2.1);
+  o+=`<g class="towerL">${tower(300,48,14,1,t)}</g><g class="towerR">${tower(1300,34,22,-1,t)}</g>`;
+  o+=`<g class="fx"></g>`;
+  if(t.props.includes('footlights'))o+=`<g class="cw-flicker"><ellipse cx="800" cy="900" rx="900" ry="140" fill="#ffcf6a" opacity=".22" filter="url(#glow${t.u})"/></g>`+Array.from({length:8},(_,i)=>`<path d="M${200+i*170} 900 v-16 h40 v16Z" fill="#2a1a0e" stroke="#000" stroke-width="2"/>`).join('');
+  if(t.props.includes('curtains'))o+=curtains(t);
+  if(t.props.includes('vine'))o+=vine(t);
+  if(t.props.includes('cracks'))o+=`<path d="M300 0 l20 80 l-30 60 l40 90 M1400 900 l-30 -90 l20 -60 l-40 -70 M900 0 l-10 50 l25 40" fill="none" stroke="${t.ink}" stroke-width="1.6" opacity=".45"/><path d="M1120 380 c30 -20 70 -10 80 20 c-10 30 -60 40 -80 -20Z" fill="#eee2cf" opacity=".85"/>`;
+  if(t.props.includes('arch'))o+=arch(t);
+  o+=`<rect width="1600" height="900" filter="url(#grain${t.u})" opacity="${t.grain}" style="mix-blend-mode:multiply" pointer-events="none"/>`;
+  if(t.id==='ms'||t.id==='collage')o+=`<rect width="1600" height="900" filter="url(#fibre${t.u})" opacity=".12" style="mix-blend-mode:multiply"/>`;
+  const svg=`<svg viewBox="0 0 1600 900" xmlns="${NS}"${tilt?' style="transform:rotate(-.6deg) scale(1.02)"':''}>${o}</svg>`;
+  return {svg,t};
+}
+function tornClip(){let pts=[];const n=40;for(let i=0;i<=n;i++)pts.push(`${i/n*100}% ${Math.random()*2.2}%`);for(let i=0;i<=n;i++)pts.push(`${100-Math.random()*1.3}% ${i/n*100}%`);for(let i=n;i>=0;i--)pts.push(`${i/n*100}% ${100-Math.random()*2.2}%`);for(let i=n;i>=0;i--)pts.push(`${Math.random()*1.3}% ${i/n*100}%`);return `polygon(${pts.join(',')})`}
+function stageEl(theme){
+  const d=document.createElement('div');
+  d.className='stage '+theme.frame;
+  const {svg,t}=stageSVG(theme);
+  if(theme.frame==='frame-torn'){d.innerHTML=`<div style="width:100%;height:100%;clip-path:${tornClip()}">${svg}</div>`}else d.innerHTML=svg;
+  d._t=t;return d;
+}
+
+/* ---------- falling block + floating number ---------- */
+function dropOn(stage){
+  const t=stage._t,svg=stage.querySelector('svg'),fx=svg.querySelector('.fx');
+  const left=Math.random()<.5, x=left?300:1300, top=G-(left?48:34)*4.1-20;
+  const g=document.createElementNS(NS,'g');
+  g.innerHTML=`<g class="cw-drop"><g filter="url(#cut${t.u})">${P(`M${x-30} ${top-38} h60 v38 h-60Z`,`url(#brick${t.u})`,t)}</g></g>`;
+  fx.appendChild(g);
+  setTimeout(()=>{
+    stage.classList.remove('shake');void stage.offsetWidth;stage.classList.add('shake');
+    const f=document.createElementNS(NS,'g');
+    f.innerHTML=`<text class="cw-float" x="${x+60}" y="${top-60}" font-family="Georgia,serif" font-weight="bold" font-size="64" fill="${left?t.L:t.R}" stroke="${t.ink}" stroke-width="3" paint-order="stroke">+3</text>`;
+    fx.appendChild(f);
+  },480);
+  setTimeout(()=>{fx.innerHTML=''},1900);
+}
+
+
+/* ---------- toneel: rustiger variant ---------- */
+const COLLAGE=THEMES.find(x=>x.id==='collage');
+const STAGES={
+ huidig:{...COLLAGE},
+ rustig:{...COLLAGE,ow:2,rough:4,shadow:.38,grain:.15,oneCherub:true,props:['apple','cherubs','ruins','treb','tilt']},
+};
+const ST_NOTE={
+ huidig:'Zoals gekozen in ronde 0.',
+ rustig:'Lijnen 3,5 → 2 px, minder rafelig knipwerk (7 → 4), geen arcering op lucht, heuvels, wolken en stenen, één engeltje in plaats van twee, minder korrel. Lijst smaller.',
+};
+
+/* ---------- kaarten ---------- */
+function illus(kind,ink,acc,style){
+  const H=`<pattern id="ih${kind}${style}" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0 V5" stroke="${ink}" stroke-width="1"/></pattern>`;
+  const bg=`<rect width="120" height="90" fill="url(#ih${kind}${style})" opacity="${style==='D'?.5:.22}"/>`;
+  const s=`stroke="${ink}" stroke-width="2.2" stroke-linejoin="round"`;
+  let g='';
+  if(kind==='brick'){g=`<path d="M10 82 H110" ${s}/>`;for(let r=0;r<4;r++)for(let c=0;c<4;c++){const x=18+c*22+(r%2?11:0),y=70-r*13;if(x<92)g+=`<rect x="${x}" y="${y}" width="22" height="13" fill="${r===3&&c===2?acc:'#e8dcc0'}" ${s}/>`}g+=`<path d="M70 18 L102 30 L84 46Z" fill="#c9c9c9" ${s}/><path d="M84 46 L92 60" ${s} stroke-width="5"/><path d="M84 46 L92 60" stroke="#7a5230" stroke-width="3"/>`}
+  if(kind==='bolt'){g=`<path d="M20 34 C10 20 30 8 42 16 C48 2 74 4 76 18 C92 12 104 26 94 36Z" fill="#e8e2d0" ${s}/><path d="M58 34 L46 58 L58 58 L44 86 L76 50 L62 50 L72 34Z" fill="${acc}" ${s}/><path d="M86 86 V62 h14 v24" fill="#cfc3a6" ${s}/><path d="M84 62 v-6 h4 v6 m4 0 v-6 h4 v6 m4 0 v-6 h4 v6" fill="none" ${s}/>`}
+  if(kind==='treb'){g=`<path d="M8 84 H112" ${s}/><path d="M30 84 L50 40 L70 84 M38 66 H62" fill="none" ${s} stroke-width="3"/><path d="M50 40 L12 22" ${s} stroke-width="5"/><path d="M50 40 L66 48" ${s} stroke-width="5"/><rect x="60" y="46" width="14" height="16" fill="${acc}" ${s}/><circle cx="50" cy="40" r="3.5" fill="#d8a73c" ${s}/><circle cx="96" cy="16" r="7" fill="#cfc3a6" ${s}/><path d="M86 22 l-8 4 M88 28 l-9 1" ${s}/>`}
+  if(kind==='siege'){g=`<path d="M8 84 H112" ${s}/><rect x="18" y="30" width="34" height="54" fill="#cfc3a6" ${s}/><path d="M18 30 v-8 h7 v8 m6 0 v-8 h7 v8 m6 0 v-8 h8 v8" fill="none" ${s}/><path d="M60 84 L64 50 L104 50 L108 84Z" fill="#8a5a33" ${s}/><path d="M64 50 L84 34 L104 50" fill="${acc}" ${s}/><circle cx="70" cy="84" r="6" fill="#5a3a20" ${s}/><circle cx="100" cy="84" r="6" fill="#5a3a20" ${s}/><path d="M38 50 l6 -6 M34 60 l8 2" ${s}/>`}
+  return `<svg class="ill" viewBox="0 0 120 90" preserveAspectRatio="xMidYMid slice"><defs>${H}</defs>${bg}${g}</svg>`;
+}
+const RC={stone:'#a4532e',arcana:'#2350a0',arms:'#a31d24'};
+const IMG='../assets/engravings/';
+const CARDS=[
+ {res:'stone', name:'Bricklayer',      cost:1, num:'I',    tx:'<b>+3</b> Citadel<br><b>+1</b> Bastion', img:'bricklayer.png',       size:'150%',pos:'62% 82%', ill:'brick', wx:'40%',wy:'60%',ox:'70%',oy:'40%'},
+ {res:'arcana',name:'Lightning Bolt',  cost:6, num:'VI',   tx:'<b>8</b> schade,<br>direct op de Citadel', img:'lightning-bolt.jpg', size:'250%',pos:'52% 24%', ill:'bolt',  wx:'45%',wy:'55%',ox:'60%',oy:'25%'},
+ {res:'arcana',name:'Transmute',       cost:5, num:'V',    tx:'<b>−5</b> Stone<br><b>+10</b> Arcana',      img:'transmute.jpg',      size:'250%',pos:'14% 68%',  ill:'bolt',  wx:'55%',wy:'70%',ox:'30%',oy:'40%'},
+ {res:'arms',  name:'War Drums',       cost:4, num:'IV',   tx:'<b>+1</b> Barracks',                         img:'war-drums.png',      size:'135%',pos:'50% 48%', ill:'treb',  wx:'35%',wy:'55%',ox:'65%',oy:'35%'},
+ {res:'arms',  name:'Trebuchet Volley',cost:8, num:'VIII', tx:'<b>10</b> schade',                           img:'trebuchet-volley.png',size:'150%',pos:'50% 55%', ill:'treb',  wx:'45%',wy:'60%',ox:'70%',oy:'30%'},
+ {res:'arms',  name:'Full Siege',      cost:16,num:'XVI',  tx:'<b>16</b> schade<br>vijand <b>−4</b> Stone',  img:'full-siege.png',     size:'150%',pos:'40% 55%', ill:'siege', wx:'50%',wy:'45%',ox:'25%',oy:'60%',un:true},
+];
+const HAND4=[0,1,4,5];
+const GRAIN=`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/><feComponentTransfer><feFuncR type='linear' slope='.22' intercept='.8'/><feFuncG type='linear' slope='.22' intercept='.8'/><feFuncB type='linear' slope='.22' intercept='.8'/></feComponentTransfer></filter><rect width='200' height='200' filter='url(%23g)'/></svg>`)}")`;
+function marble(seed){return `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='160' height='240' preserveAspectRatio='none'><filter id='m' x='0' y='0' width='100%' height='100%'><feTurbulence type='turbulence' baseFrequency='.018 .05' numOctaves='3' seed='${seed}'/><feColorMatrix type='saturate' values='0'/><feComponentTransfer><feFuncR type='table' tableValues='1 .55 .2 .6 1'/><feFuncG type='table' tableValues='1 .55 .2 .6 1'/><feFuncB type='table' tableValues='1 .55 .2 .6 1'/></feComponentTransfer></filter><rect width='160' height='240' filter='url(%23m)'/></svg>`)}")`}
+document.documentElement.style.setProperty('--grain',GRAIN);
+const RIB=`<svg viewBox="0 0 160 23" preserveAspectRatio="none"><path d="M0.6 0.6 H159.4 L151 11.5 L159.4 22.4 H0.6 L9 11.5Z" fill="#f5e9cd" stroke="#2a1c0e" stroke-width="1.25" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>`;
+
+const VARIANTS=[
+ {id:'0',name:'Huidig',line:'Kaart B uit ronde 0, met getekende icoontjes.',pts:['Lijnen 2 px','Tekst 11 px'],tags:[['ter vergelijking','']]},
+ {id:'1',name:'Gravure, strak',line:'Zelfde tarotvorm, maar een echte gravure in een boogvenster, lijnen van 1,25 px en een groter tekstvak.',pts:['Gravure in sepia-inkt, versmolten met het perkament','Diagonale strepen op de rand weg, alleen papierkorrel','Onbetaalbaar: alleen het binnenste wordt grijs, de kosten worden rood'],tags:[['rustigst','ok'],['basis voor 2–4','']]},
+ {id:'2',name:'Ingekleurde prent',line:'Als 1, maar met de hand ingekleurd met waterverf in de grondstofkleur, net een paar millimeter naast de lijnen.',pts:['Zoals oude handgekleurde prenten','Grondstof zie je ook in het plaatje','Een tikje slordig, past bij de collage'],tags:[['meeste karakter','ok'],['vlekken per kaart afstellen','warn']]},
+ {id:'3',name:'Bladgoud',line:'Als 1, met een dun bladgouden randje binnen de gekleurde rand, een gouden kostenruit en gouden cijfers.',pts:['Rijker, meer "verluchte manuscript"','Goud alleen als lijn, niet als vlak','Kosten springen er meer uit'],tags:[['sjiekst','ok'],['minder satire','warn']]},
+ {id:'4',name:'Marmerpapier',line:'Als 1, maar de rand is gemarmerd schutblad-papier in de grondstofkleur, zoals de binnenkant van een oud boek.',pts:['Meest "papier", past bij de collage','Elke kaart een eigen tekening','Grondstof nog steeds aan kleur te zien'],tags:[['past bij toneel','ok'],['rand wat onrustiger','warn']]},
+];
+
+function cardHTML(v,i,extra=''){
+  const c=CARDS[i], rc=RC[c.res], r=extra.r??0;
+  const st=`--rc:${rc};--r:${r}deg;--wx:${c.wx};--wy:${c.wy};--ox:${c.ox};--oy:${c.oy}${v==='4'?`;--marble:${marble(i*7+3)}`:''}`;
+  const un=c.un?' un':'', lbl=c.un?'<div class="lbl">✕ te duur · afleggen</div>':'';
+  if(v==='0')return `<div class="card c0${un}" style="${st}" data-i="${i}"><div class="in"><div class="num">${c.num}</div><div class="pic">${illus(c.ill,'#2a1c0e',rc,'B'+i)}</div><div class="rib">${c.name}</div><div class="tx">${c.tx}</div></div><div class="cost"><span>${c.cost}</span></div>${lbl}</div>`;
+  return `<div class="card cv v${v}${un}" style="${st}" data-i="${i}"><div class="in"><div class="num">${c.num}</div><div class="pic"><div class="img" style="background-image:url(${IMG}${c.img});background-size:${c.size};background-position:${c.pos}"></div><div class="wash"></div></div><div class="tx"><div>${c.tx}</div></div></div><div class="rib">${RIB}<span>${c.name}</span></div><div class="cost"><span>${c.cost}</span></div>${lbl}</div>`;
+}
+// .rib van v1-4 staat buiten .in (anders knipt overflow de uiteinden af): positie corrigeren
+const ribFix=document.createElement('style');ribFix.textContent='.cv>.rib{top:151px;left:-6px;right:-6px}';document.head.appendChild(ribFix);
+
+function jerkyHover(root){
+  root.querySelectorAll('.card').forEach(el=>{
+    el.onmouseenter=()=>{const base=getComputedStyle(el).transform;el.animate([{transform:base},{transform:base+' translateY(-22px) rotate(-4deg) scale(1.06)'},{transform:base+' translateY(-14px) rotate(2deg) scale(1.04)'}],{duration:240,easing:'steps(3)',fill:'forwards'})};
+    el.onmouseleave=()=>el.getAnimations().forEach(a=>a.cancel());
+  });
+}
+
+const choice={card:'1',stage:null,stage2:null};
+function renderChoice(){
+  const v=VARIANTS.find(x=>x.id===choice.card);const p=[];
+  if(v)p.push(`Kaart = B${v.id} ${v.name}`);if(choice.stage)p.push(`Toneel = ${choice.stage==='rustig'?'rustiger':'huidig'}`);if(choice.stage2){const e=ESTAGES.find(x=>x.id===choice.stage2);p.push(`Toneel ronde 2 = T${e.id} ${e.name}`)}
+  document.getElementById('choiceTxt').textContent=p.length?`Citadel Wars verfijning 2: ${p.join('; ')}`:'nog niets gekozen';
+  document.querySelectorAll('[data-vid]').forEach(e=>e.classList.toggle('chosen',e.dataset.vid===choice.card));
+}
+const box=document.getElementById('cards');
+VARIANTS.forEach(v=>{
+  const o=document.createElement('div');o.className='opt';o.dataset.vid=v.id;
+  const rots=[-4,-1.5,1.5,4];
+  o.innerHTML=`<div class="hand">${HAND4.map((i,k)=>cardHTML(v.id,i,{r:rots[k]})).join('')}</div><h3><b>B${v.id}</b>${v.name}</h3><p>${v.line}</p><ul>${v.pts.map(p=>`<li>${p}</li>`).join('')}</ul><div class="tags">${v.tags.map(([x,c])=>`<span class="tag ${c}">${x}</span>`).join('')}</div>${v.id==='0'?'':`<div class="row"><button class="primary">Kies deze</button><button class="big">Groot bekijken</button></div>`}`;
+  if(v.id!=='0'){o.querySelector('.primary').onclick=()=>{choice.card=v.id;renderChoice()};o.querySelector('.big').onclick=()=>{zB.value=v.id;buildZoom();document.getElementById('zoom').scrollIntoView({behavior:'smooth',block:'center'})}}
+  jerkyHover(o);box.appendChild(o);
+});
+
+/* zoom compare */
+const zCard=document.getElementById('zCard'),zA=document.getElementById('zA'),zB=document.getElementById('zB'),zR=document.getElementById('zR'),zoom=document.getElementById('zoom');
+CARDS.forEach((c,i)=>zCard.add(new Option(c.name,i)));
+[zA,zB].forEach(s=>VARIANTS.forEach(v=>s.add(new Option(`B${v.id} · ${v.name}`,v.id))));
+zCard.value=1;zA.value='0';zB.value='2';
+function buildZoom(){
+  const i=+zCard.value;
+  zoom.innerHTML=`<div class="zl">${cardHTML(zA.value,i)}</div><div class="zl top">${cardHTML(zB.value,i)}</div><div class="zbar"></div>`;setZoom();
+}
+function setZoom(){const v=zR.value;zoom.querySelector('.top').style.clipPath=`inset(0 0 0 ${v}%)`;zoom.querySelector('.zbar').style.left=v+'%'}
+zCard.onchange=zA.onchange=zB.onchange=buildZoom;zR.oninput=setZoom;buildZoom();
+
+/* ---------- proefscherm ---------- */
+const proof=document.getElementById('proof'),pCard=document.getElementById('pCard');
+VARIANTS.forEach(v=>pCard.add(new Option(`B${v.id} · ${v.name}`,v.id)));pCard.value='1';
+let stageKey='rustig',pStage=null;
+function plaque(side,vals,r){
+  return `<div class="plaque" style="${side}:22px;--r:${r}deg"><b>${side==='left'?'Rood':'Blauw'}</b>
+   <div><i style="background:${RC.stone}"></i>Stone <span>${vals[0]} <small>+${vals[1]}</small></span></div>
+   <div><i style="background:${RC.arcana}"></i>Arcana <span>${vals[2]} <small>+${vals[3]}</small></span></div>
+   <div><i style="background:${RC.arms}"></i>Arms <span>${vals[4]} <small>+${vals[5]}</small></span></div></div>`;
+}
+function buildProof(){
+  const th=STAGES[stageKey];
+  pStage=stageEl(th);if(stageKey==='rustig')pStage.classList.add('thin');
+  proof.innerHTML='';proof.appendChild(pStage);
+  const fan=[-9,-5.5,-2,2,5.5,9],lift=[22,9,2,2,9,22];
+  proof.insertAdjacentHTML('beforeend',`<div class="hud">${plaque('left',[15,2,15,2,12,3],-1.5)}${plaque('right',[18,2,9,3,15,2],1.2)}</div><div class="phand">${CARDS.map((c,i)=>cardHTML(pCard.value,i,{r:fan[i]}).replace('style="','style="--y:'+lift[i]+'px;')).join('')}</div>`);
+  proof.querySelectorAll('.phand .card').forEach(el=>{
+    el.onmouseenter=()=>{el.animate([{transform:`translateY(${el.style.getPropertyValue('--y')}) rotate(${el.style.getPropertyValue('--r')})`},{transform:'translateY(-40px) rotate(-3deg) scale(1.12)'},{transform:'translateY(-30px) rotate(1deg) scale(1.1)'}],{duration:240,easing:'steps(3)',fill:'forwards'})};
+    el.onmouseleave=()=>el.getAnimations().forEach(a=>a.cancel());
+    el.onclick=()=>playCard(el);
+  });
+  document.getElementById('stNote').textContent=ST_NOTE[stageKey];
+  document.querySelectorAll('[data-st]').forEach(b=>b.classList.toggle('on',b.dataset.st===stageKey));
+}
+function playCard(el){
+  if(el.classList.contains('un')){el.animate([{translate:'0 0'},{translate:'-6px 0'},{translate:'6px 0'},{translate:'0 0'}],{duration:240,easing:'steps(4)'});return}
+  const r=el.getBoundingClientRect(),pr=proof.getBoundingClientRect();
+  el.getAnimations().forEach(a=>a.cancel());el.style.visibility='hidden';
+  const f=el.cloneNode(true);f.classList.add('flying');f.style.visibility='';f.style.left=r.left+'px';f.style.top=r.top+'px';f.style.margin='0';document.body.appendChild(f);
+  const dx=pr.left+pr.width/2-80-r.left, dy=pr.top+pr.height*.28-r.top;
+  f.animate([{transform:'rotate(0) scale(1)'},{transform:`translate(${dx*.5}px,${dy*.6}px) rotate(-12deg) scale(1.2)`},{transform:`translate(${dx}px,${dy}px) rotate(4deg) scale(1.35)`},{transform:`translate(${dx}px,${dy}px) rotate(0) scale(1.3)`,opacity:1},{transform:`translate(${dx}px,${dy-40}px) rotate(-8deg) scale(.4)`,opacity:0}],{duration:1300,easing:'steps(8)',fill:'forwards'});
+  setTimeout(()=>dropOn(pStage),700);
+  setTimeout(()=>{f.remove();el.style.visibility=''},1500);
+}
+document.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{stageKey=b.dataset.st;choice.stage=stageKey;renderChoice();buildProof()});
+pCard.onchange=buildProof;buildProof();
+setInterval(()=>{if(pStage&&!document.hidden&&Math.random()<.35)dropOn(pStage)},2600);
+
+document.getElementById('copy').onclick=()=>{navigator.clipboard.writeText(document.getElementById('choiceTxt').textContent);const b=document.getElementById('copy');b.textContent='Gekopieerd ✓';setTimeout(()=>b.textContent='Kopieer',1400)};
+</script>
+<script>
+/* ================= ronde 2 · toneel uit gravure-uitknipsels ================= */
+const EIMG='../assets/engravings/';
+const IM={turret:['st-turret.png',960,1898],treb:['st-trebuchet.png',612,1024],putto:['st-putto.jpg',1280,834],apple:['st-apple.png',960,896],ruin:['st-ruins.png',960,1129],cumulus:['st-cumulus.png',1280,907]};
+/* uitsneden als fracties van het beeld [x0,y0,x1,y1] */
+const CR={
+  crownL:[.135,.098,.42,.152], bodyL:[.135,.152,.42,.30],
+  crownR:[.522,.098,.795,.152], bodyR:[.522,.152,.795,.30],
+  wall:[.20,.152,.36,.30], wallTop:[.20,.098,.36,.152],
+  treb:[0,.1,.97,.915], putto:[.01,.17,.99,.9], apple:[0,0,1,1], ruin:[0,.02,1,.98], sky:[0,.02,1,.62],
+};
+const TREB_COVER=[[.12,0,.45,.135],[.45,0,.62,.2],[.6,0,1,.27],[.78,.27,1,.31],[.05,.83,.2,.915]];
+let EUID=0, ETHIN=.4; const EK=6; // px per punt Citadel
+const MB=s=>'';
+const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255);
+function eImg(k){const [f,w,h]=IM[k];return `<image href="${EIMG+f}" width="${w}" height="${h}" preserveAspectRatio="none"/>`}
+function eVB(k,[a,b,c,d]){const [,w,h]=IM[k];return `${a*w} ${b*h} ${(c-a)*w} ${(d-b)*h}`}
+function ePx(k,c){const [,w,h]=IM[k];return [(c[2]-c[0])*w,(c[3]-c[1])*h]}
+function eCrop(k,c,X,Y,W,H,extra=''){return `<svg x="${X}" y="${Y}" width="${W}" height="${H}" viewBox="${eVB(k,c)}" preserveAspectRatio="none">${eImg(k)}${extra}</svg>`}
+function eCover(k,list){const [,w,h]=IM[k];return list.map(([a,b,c,d])=>`<rect x="${a*w}" y="${b*h}" width="${(c-a)*w}" height="${(d-b)*h}" fill="#fff"/>`).join('')}
+
+/* filter: gravure → sepia-inkt, dunnere lijnen, uitgeknipt op papier met schaduw */
+function eFilter(id,s,o={}){
+  const ink=hex(s.ink),pap=hex(s.inkPaper),lv=o.lev||[1,0];
+  const row=i=>{const d=pap[i]-ink[i];return `${d*.3} ${d*.59} ${d*.11} 0 ${ink[i]}`};
+  const ramp=`${row(0)} ${row(1)} ${row(2)} 0 0 0 1 0`;
+  const thin=Math.max(0,ETHIN*(o.thinK??1));
+  let f=`<filter id="${id}" x="-10%" y="-10%" width="120%" height="125%" color-interpolation-filters="sRGB">
+   <feComponentTransfer in="SourceGraphic" result="lv">${['R','G','B'].map(c=>`<feFunc${c} type="linear" slope="${lv[0]}" intercept="${lv[1]}"/>`).join('')}</feComponentTransfer>
+   ${thin>0?`<feMorphology in="lv" operator="dilate" radius="${thin}" result="th"/>`:`<feOffset in="lv" result="th"/>`}
+   <feColorMatrix in="th" type="matrix" values="${ramp}" result="tint"/>`;
+  if(s.backing&&!o.flat) f+=`
+   <feColorMatrix in="lv" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -.3 -.59 -.11 0 1" result="ia"/>
+   <feComposite in="ia" in2="SourceAlpha" operator="in" result="ia2"/>
+   <feGaussianBlur in="ia2" stdDeviation="${o.blur||6}" result="bl"/>
+   <feComponentTransfer in="bl" result="blob"><feFuncA type="linear" slope="40" intercept="${-40*(o.th||.06)}"/></feComponentTransfer>
+   <feTurbulence type="fractalNoise" baseFrequency=".05" numOctaves="2" seed="${o.seed||3}" result="n"/>
+   <feDisplacementMap in="blob" in2="n" scale="${s.rough}" xChannelSelector="R" yChannelSelector="G" result="br"/>
+   <feFlood flood-color="${s.paper}" result="pf"/><feComposite in="pf" in2="br" operator="in" result="pp"/>
+   <feBlend in="tint" in2="pp" mode="multiply" result="pic"/>
+   <feComposite in="pic" in2="br" operator="in" result="cut"/>
+   <feDropShadow in="cut" dx="${s.sh[0]}" dy="${s.sh[1]}" stdDeviation="${s.sh[2]}" flood-color="#1a0f05" flood-opacity="${s.sh[3]}"/>`;
+  else f+=`<feComposite in="tint" in2="SourceAlpha" operator="in"/>`;
+  return f+`</filter>`;
+}
+
+const ESTAGES=[
+ {id:'0',name:'Huidig (rustiger SVG)',line:'Het getekende toneel uit ronde 1, ter vergelijking.',pts:['Zelf getekend, lijnen 2 px'],tags:[['ter vergelijking','']],old:true},
+ {id:'1',name:'Knipsels op lucht',line:'Gravures uitgeknipt met een smal papierrandje en scherp geplakt op een zachte, vlakke lucht. Heuvels in dunne lijn met arcering zoals een gravure.',
+  pts:['Torens, katapulten, ruïne, appel en putto zijn echte prenten','Alleen vaandels en wimpels in teamkleur','Zachte schaduw, alsof het op de lucht geplakt is'],tags:[['rustig én collage','ok'],['middel: SVG-filter per knipsel','']],
+  sky:['#e7ecd8','#b9dcd8'],far:'#d9cfa8',near:'#c9b98a',ground:'#b9a473',ink:'#3a2716',inkPaper:'#f6eedb',paper:'#f3e9d2',backing:true,rough:2.5,sh:[3,5,1,.28],ow:1.6,hatch:.35,clouds:true},
+ {id:'2',name:'Eén prent als decor',line:'De lucht zelf is een oude wolkengravure, met sepia overgedrukt op een bleke lucht. De knipsels staan er rustig voor.',
+  pts:['Alles in één stijl: arcering in lucht én op torens','Geen getekende wolken meer nodig','Kleur alleen in vaandels, appel en teamlint'],tags:[['meest "één geheel"','ok'],['lucht drukker door arcering','warn']],
+  sky:['#eef0e2','#cfe3df'],far:'#ddd3b0',near:'#cdbd8f',ground:'#bba675',ink:'#3a2716',inkPaper:'#f6eedb',paper:'#f3e9d2',backing:true,rough:2,sh:[2,4,1,.22],ow:1.6,hatch:.3,skyprint:.4},
+ {id:'3',name:'Boekpagina',line:'Alles in bruine inkt rechtstreeks op perkament, zonder knipranden of schaduw, zoals één bladzijde uit een oud boek. Alleen de teamkleuren zijn ingekleurd.',
+  pts:['Rustigst van allemaal','Kaarten (ook perkament) passen er naadloos bij','Minder diepte: alles ligt in één vlak'],tags:[['rustigst','ok'],['minder collage-grap','warn']],
+  sky:['#efe1bf','#f5ead0'],far:'none',near:'none',ground:'none',ink:'#3b2412',inkPaper:'#ffffff',paper:'#f2e5c5',backing:true,rough:1.5,sh:[0,0,0,0],ow:1.5,hatch:.45,clouds:true,page:true},
+ {id:'4',name:'Kijkdoos',line:'Zoals 1, maar als papieren kijkdoos: diepere schaduwen, knipsels een tikje scheef, de appel en de putto veel te groot. Felle lucht.',
+  pts:['Houdt het absurde van de collage','Nog steeds dunne lijnen','Diepte door lagen schaduw'],tags:[['meeste karakter','ok'],['iets onrustiger','warn']],
+  sky:['#bfe3df','#7fc8d8'],far:'#d8c58f',near:'#c4ad6e',ground:'#a98f52',ink:'#2e1f12',inkPaper:'#f8f1e0',paper:'#f5ecd6',backing:true,rough:4,sh:[6,10,2,.42],ow:1.6,hatch:.25,clouds:true,tilt:true,big:true},
+];
+
+function eHatchPat(id,s){return `<pattern id="${id}" width="8" height="7" patternUnits="userSpaceOnUse"><path d="M0 3.5 H8" stroke="${s.ink}" stroke-width=".9"/></pattern>`}
+function eCloud(x,y,sc,s,u,delay){
+  return `<g transform="translate(${x} ${y}) scale(${sc})"><g class="cw-cloud" style="animation-delay:${delay}s">
+   <path d="M0 40 C-10 10 30 -5 45 15 C55 -15 105 -12 110 18 C135 5 160 25 150 45 C160 60 140 72 120 66 L10 66 C-15 66 -18 48 0 40Z" fill="${s.page?'none':'#fffdf6'}" stroke="${s.ink}" stroke-width="${s.ow/sc}" stroke-linejoin="round"/>
+   <path d="M14 58 H128 M24 50 H40 M112 52 H138" stroke="${s.ink}" stroke-width="${.8/sc}" opacity=".55"/></g></g>`;
+}
+/* toren = kroon + zoveel lijfsegmenten als nodig; bastion = muurstuk, herhaald */
+function eTower(s,u,x,side,cit,bas){
+  const L=side>0, cw=L?CR.crownL:CR.crownR, bw=L?CR.bodyL:CR.bodyR, col=side>0?'#c0392b':'#2a5aa8';
+  const W=160,[pw,ph]=ePx('turret',bw),k=W/pw,tile=ph*k,ch=ePx('turret',cw)[1]*k;
+  const top=G-cit*EK, ctop=top-ch+1;
+  const bx=x+side*165, BW=220, bh=Math.max(40,bas*5), [ww,wh]=ePx('turret',CR.wall), wk=90/ww, wt=ePx('turret',CR.wallTop)[1]*wk;
+  let o=`<defs><pattern id="tb${u}${side}" patternUnits="userSpaceOnUse" x="${x-W/2}" y="${G}" width="${W}" height="${tile}" viewBox="${eVB('turret',bw)}" preserveAspectRatio="none">${eImg('turret')}</pattern>
+   <pattern id="wb${u}${side}" patternUnits="userSpaceOnUse" x="${bx-BW/2}" y="${G}" width="90" height="${wh*wk}" viewBox="${eVB('turret',CR.wall)}" preserveAspectRatio="none">${eImg('turret')}</pattern>
+   <pattern id="wt${u}${side}" patternUnits="userSpaceOnUse" x="${bx-BW/2}" y="${G-bh-wt}" width="90" height="${wt}" viewBox="${eVB('turret',CR.wallTop)}" preserveAspectRatio="none">${eImg('turret')}</pattern></defs>`;
+  o+=`<g filter="url(#ef${u}w)"${MB(s)}><rect x="${bx-BW/2}" y="${G-bh}" width="${BW}" height="${bh+20}" fill="url(#wb${u}${side})"/><rect x="${bx-BW/2}" y="${G-bh-wt}" width="${BW}" height="${wt}" fill="url(#wt${u}${side})"/></g>`;
+  o+=`<path d="M${bx-18} ${G-bh+10} h36 v40 l-18 -11 l-18 11Z" fill="${col}" stroke="${s.ink}" stroke-width="${s.ow}" stroke-linejoin="round" opacity=".92"/>`;
+  o+=`<g filter="url(#ef${u}t)"${MB(s)}><rect x="${x-W/2}" y="${top}" width="${W}" height="${G-top+20}" fill="url(#tb${u}${side})"/>${eCrop('turret',cw,x-W/2,ctop,W,ch)}</g>`;
+  const fy=ctop+8;
+  o+=`<line x1="${x}" y1="${fy}" x2="${x}" y2="${fy-80}" stroke="${s.ink}" stroke-width="${s.ow+.6}"/>`;
+  o+=`<g class="cw-flag"><path d="M${x} ${fy-80} C${x+side*24} ${fy-88} ${x+side*50} ${fy-70} ${x+side*86} ${fy-74} L${x+side*66} ${fy-62} L${x+side*84} ${fy-50} C${x+side*50} ${fy-46} ${x+side*24} ${fy-60} ${x} ${fy-54}Z" fill="${col}" stroke="${s.ink}" stroke-width="${s.ow}" stroke-linejoin="round"/></g>`;
+  return o;
+}
+function eTreb(s,u,x,side,delay){
+  const [pw,ph]=ePx('treb',CR.treb),H=s.big?300:270,W=H*pw/ph;
+  return `<g transform="translate(${x} ${G+6}) scale(${side>0?-1:1} 1)"><g class="e-rock" style="--rk:${side>0?-3:3}deg;animation-delay:${delay}s"><g filter="url(#ef${u}b)"${MB(s)}>${eCrop('treb',CR.treb,-W/2,-H,W,H,eCover('treb',TREB_COVER))}</g></g></g>`;
+}
+function eStage(s,cit=[48,34],bas=[14,22]){
+  const u=++EUID, t={u,s,cit:[...cit],bas:[...bas]};
+  let d=`<defs><linearGradient id="es${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${s.sky[1]}"/><stop offset="1" stop-color="${s.sky[0]}"/></linearGradient>${eHatchPat('eh'+u,s)}
+   ${eFilter(`ef${u}t`,s,{blur:5,th:.05,seed:4})}${eFilter(`ef${u}w`,s,{blur:5,th:.05,seed:9})}
+   ${eFilter(`ef${u}b`,s,{blur:9,th:.04,seed:5,thinK:0,lev:[1.3,-.3]})}${eFilter(`ef${u}p`,s,{blur:7,th:.13,lev:[1.12,-.02],seed:6,thinK:.3})}
+   ${eFilter(`ef${u}a`,{...s,ink:'#8c2a1c'},{blur:22,th:.025,seed:7,thinK:.6})}${eFilter(`ef${u}r`,{...s,ink:'#6f5c45'},{blur:6,th:.06,seed:8,thinK:.5})}
+   ${eFilter(`ef${u}k`,{...s,ink:'#6d5a42'},{flat:true,thinK:.5})}
+   <filter id="eg${u}"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="3" stitchTiles="stitch" seed="7"/><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncA type="table" tableValues="0 1"/></feComponentTransfer></filter>
+   <filter id="ef${u}fib"><feTurbulence type="fractalNoise" baseFrequency=".02 .5" numOctaves="2" seed="3"/><feColorMatrix type="saturate" values="0"/></filter></defs>`;
+  let o=d+`<rect width="1600" height="900" fill="url(#es${u})"/>`;
+  if(s.skyprint)o+=`<g style="mix-blend-mode:multiply" opacity="${s.skyprint}" filter="url(#ef${u}k)">${eCrop('cumulus',CR.sky,-40,-30,1680,640)}</g>`;
+  // appel aan een touwtje
+  const aw=s.big?230:150,ax=1040,ay=s.big?110:90;
+  o+=`<g class="cw-dangle" style="transform-origin:${ax}px 0px"><line x1="${ax}" y1="0" x2="${ax}" y2="${ay+14}" stroke="${s.ink}" stroke-width="${s.ow}"/><g filter="url(#ef${u}a)">${eCrop('apple',CR.apple,ax-aw/2,ay,aw,aw*896/960)}</g></g>`;
+  if(s.clouds)o+=eCloud(230,150,1,s,u,0)+eCloud(760,70,.8,s,u,-5)+eCloud(520,240,.6,s,u,-9);
+  // putto
+  const pw=s.big?330:230,[ppw,pph]=ePx('putto',CR.putto);
+  o+=`<g class="e-bob"><g transform="translate(${1290} ${s.big?250:280})${s.tilt?' rotate(-6)':''}"><g filter="url(#ef${u}p)">${eCrop('putto',CR.putto,-pw/2,0,pw,pw*pph/ppw)}</g></g></g>`;
+  // verre heuvels + ruïne + nabije heuvels
+  const hill=(dP,fill)=>`<path d="${dP}" fill="${fill==='none'?'none':fill}" stroke="${s.ink}" stroke-width="${s.ow}" stroke-linejoin="round"/><path d="${dP}" fill="url(#eh${u})" opacity="${s.hatch}"/>`;
+  o+=hill('M-10 610 C200 540 380 580 600 592 S1000 525 1220 568 S1500 540 1610 562 V900 H-10Z',s.far);
+  const [rw,rh]=ePx('ruin',CR.ruin),RW=s.big?250:210;
+  o+=`<g transform="translate(800 ${712})${s.tilt?' rotate(2)':''}" opacity="${s.page?1:.9}"><g filter="url(#ef${u}r)">${eCrop('ruin',CR.ruin,-RW/2,-RW*rh/rw,RW,RW*rh/rw)}</g></g>`;
+  o+=hill('M-10 722 C250 668 520 708 800 694 S1300 658 1610 702 V900 H-10Z',s.near);
+  o+=`<g class="ttreb">${eTreb(s,u,560,1,0)+eTreb(s,u,1040,-1,-2.6)}</g>`;
+  o+=`<g class="etL"></g><g class="etR"></g>`;
+  o+=hill(`M-10 ${G} C400 ${G-10} 1200 ${G+8} 1610 ${G-4} V910 H-10Z`,s.ground);
+  o+=`<g class="fx"></g>`;
+  o+=`<rect width="1600" height="900" filter="url(#eg${u})" opacity=".13" style="mix-blend-mode:multiply" pointer-events="none"/>`;
+  o+=`<rect width="1600" height="900" filter="url(#ef${u}fib)" opacity="${s.page?.14:.08}" style="mix-blend-mode:multiply" pointer-events="none"/>`;
+  const el=document.createElement('div');el.className='stage frame-torn thin';
+  el.innerHTML=`<div style="width:100%;height:100%;clip-path:${tornClip()}"><svg viewBox="0 0 1600 900" xmlns="${NS}"${s.tilt?' style="transform:rotate(-.5deg) scale(1.02)"':''}>${o}</svg></div>`;
+  el._e=t;eTowers(el);return el;
+}
+function eTowers(el){
+  const t=el._e,svg=el.querySelector('svg');
+  // torens vóór de grond, maar ná de katapulten: los in eigen groep
+  svg.querySelector('.etL').innerHTML=eTower(t.s,t.u,300,1,t.cit[0],t.bas[0]);
+  svg.querySelector('.etR').innerHTML=eTower(t.s,t.u,1300,-1,t.cit[1],t.bas[1]);
+}
+function eDrop(el){
+  const t=el._e,svg=el.querySelector('svg'),fx=svg.querySelector('.fx'),s=t.s,u=t.u;
+  const left=Math.random()<.5,i=left?0:1,x=left?300:1300,top=G-t.cit[i]*EK-ePx('turret',CR.crownL)[1]*(160/ePx('turret',CR.bodyL)[0]);
+  const g=document.createElementNS(NS,'g');
+  g.innerHTML=`<g class="cw-drop"><g filter="url(#ef${u}w)">${eCrop('turret',[.43,.2,.51,.24],x-34,top-50,68,40)}</g></g>`;
+  fx.appendChild(g);
+  setTimeout(()=>{
+    el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake');
+    t.cit[i]=t.cit[i]>80?40:t.cit[i]+3;eTowers(el);
+    const grp=svg.querySelector(left?'.etL':'.etR');grp.classList.remove('e-grow');void grp.getBBox();grp.classList.add('e-grow');
+    const f=document.createElementNS(NS,'g');
+    f.innerHTML=`<text class="cw-float" x="${x+70}" y="${top-60}" font-family="Georgia,serif" font-weight="bold" font-size="58" fill="${left?'#c0392b':'#2a5aa8'}" stroke="${s.ink}" stroke-width="1.6" paint-order="stroke">+3</text>`;
+    fx.appendChild(f);
+  },480);
+  setTimeout(()=>{fx.innerHTML=''},1900);
+}
+
+/* ---- sectie 3: opties ---- */
+const ebox=document.getElementById('estages');
+function eStageFor(e){if(e.old){const d=stageEl(STAGES.rustig);d.classList.add('thin');return d}return eStage(e)}
+function buildEOptions(){
+  ebox.innerHTML='';
+  ESTAGES.forEach(e=>{
+    const o=document.createElement('div');o.className='opt';o.dataset.eid=e.id;
+    o.appendChild(eStageFor(e));
+    o.insertAdjacentHTML('beforeend',`<h3><b>T${e.id}</b>${e.name}</h3><p>${e.line}</p><ul>${e.pts.map(p=>`<li>${p}</li>`).join('')}</ul><div class="tags">${e.tags.map(([x,c])=>`<span class="tag ${c}">${x}</span>`).join('')}</div>${e.old?'':`<div class="row"><button class="primary">Kies deze</button><button class="big">In proefscherm</button></div>`}`);
+    if(!e.old){o.querySelector('.primary').onclick=()=>{choice.stage2=e.id;renderChoice();markE()};o.querySelector('.big').onclick=()=>{eKey=e.id;buildEProof();document.getElementById('eproof').scrollIntoView({behavior:'smooth',block:'center'})}}
+    ebox.appendChild(o);
+  });
+  markE();
+}
+function markE(){document.querySelectorAll('[data-eid]').forEach(x=>x.classList.toggle('chosen',x.dataset.eid===choice.stage2))}
+
+/* ---- sectie 3: proefscherm ---- */
+const eproof=document.getElementById('eproof'),eBtns=document.getElementById('eBtns');
+let eKey='1',eP=null;
+ESTAGES.forEach(e=>{const b=document.createElement('button');b.textContent=`T${e.id}`;b.title=e.name;b.dataset.ek=e.id;b.onclick=()=>{eKey=e.id;buildEProof()};eBtns.appendChild(b)});
+function buildEProof(){
+  const e=ESTAGES.find(x=>x.id===eKey);
+  eP=eStageFor(e);eproof.innerHTML='';eproof.appendChild(eP);
+  const fan=[-9,-5.5,-2,2,5.5,9],lift=[22,9,2,2,9,22];
+  eproof.insertAdjacentHTML('beforeend',`<div class="hud">${plaque('left',[15,2,15,2,12,3],-1.5)}${plaque('right',[18,2,9,3,15,2],1.2)}</div><div class="phand">${CARDS.map((c,i)=>cardHTML('1',i,{r:fan[i]}).replace('style="','style="--y:'+lift[i]+'px;')).join('')}</div>`);
+  eproof.querySelectorAll('.phand .card').forEach(el=>{
+    el.onmouseenter=()=>{el.animate([{transform:`translateY(${el.style.getPropertyValue('--y')}) rotate(${el.style.getPropertyValue('--r')})`},{transform:'translateY(-40px) rotate(-3deg) scale(1.12)'},{transform:'translateY(-30px) rotate(1deg) scale(1.1)'}],{duration:240,easing:'steps(3)',fill:'forwards'})};
+    el.onmouseleave=()=>el.getAnimations().forEach(a=>a.cancel());
+    el.onclick=()=>ePlay(el);
+  });
+  document.getElementById('eNote').textContent=`T${e.id} · ${e.name}. Klik een kaart: er valt een steen op een toren en die groeit een segment.`;
+  eBtns.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.ek===eKey));
+}
+function eDropAny(){if(!eP)return;eP._e?eDrop(eP):dropOn(eP)}
+function ePlay(el){
+  if(el.classList.contains('un')){el.animate([{translate:'0 0'},{translate:'-6px 0'},{translate:'6px 0'},{translate:'0 0'}],{duration:240,easing:'steps(4)'});return}
+  const r=el.getBoundingClientRect(),pr=eproof.getBoundingClientRect();
+  el.getAnimations().forEach(a=>a.cancel());el.style.visibility='hidden';
+  const f=el.cloneNode(true);f.classList.add('flying');f.style.visibility='';f.style.left=r.left+'px';f.style.top=r.top+'px';f.style.margin='0';document.body.appendChild(f);
+  const dx=pr.left+pr.width/2-80-r.left, dy=pr.top+pr.height*.28-r.top;
+  f.animate([{transform:'rotate(0) scale(1)'},{transform:`translate(${dx*.5}px,${dy*.6}px) rotate(-12deg) scale(1.2)`},{transform:`translate(${dx}px,${dy}px) rotate(4deg) scale(1.35)`},{transform:`translate(${dx}px,${dy}px) rotate(0) scale(1.3)`,opacity:1},{transform:`translate(${dx}px,${dy-40}px) rotate(-8deg) scale(.4)`,opacity:0}],{duration:1300,easing:'steps(8)',fill:'forwards'});
+  setTimeout(eDropAny,700);
+  setTimeout(()=>{f.remove();el.style.visibility=''},1500);
+}
+const eThin=document.getElementById('eThin'),eThinV=document.getElementById('eThinV');
+function setThin(){ETHIN=+eThin.value;eThinV.textContent=ETHIN?`${ETHIN} px`:'uit'}
+eThin.onchange=()=>{setThin();buildEOptions();buildEProof()};eThin.oninput=setThin;
+setThin();buildEOptions();buildEProof();renderChoice();
+setInterval(()=>{if(eP&&!document.hidden&&Math.random()<.3)eDropAny()},2800);
+</script>
+</body>
+</html>
