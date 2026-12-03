@@ -12,10 +12,9 @@ const Stage = (() => {
     treb: [0, .1, .97, .915], putto: [.01, .17, .99, .9], apple: [0, 0, 1, 1], ruin: [0, .02, 1, .98],
     brick: [.43, .2, .51, .24], chunk: [.16, .2, .26, .26],
   };
-  const TREB_COVER = [[.12, 0, .45, .135], [.45, 0, .62, .2], [.6, 0, 1, .27], [.78, .27, 1, .31], [.05, .83, .2, .915]];
   const S = { sky: ['#e7ecd8', '#b9dcd8'], far: '#d9cfa8', near: '#c9b98a', ground: '#b9a473', ink: '#3a2716', inkPaper: '#f6eedb', paper: '#f3e9d2', rough: 2.5, sh: [3, 5, 1, .28], ow: 1.6, hatch: .35 };
   const TEAM = ['#c0392b', '#2a5aa8'];
-  const TX = [300, 1300], TREBX = [560, 1040];
+  const TX = [300, 1300];
   let UID = 0;
 
   const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
@@ -26,9 +25,9 @@ const Stage = (() => {
   const cover = (k, list) => { const [, w, h] = IM[k]; return list.map(([a, b, c, d]) => `<rect x="${a * w}" y="${b * h}" width="${(c - a) * w}" height="${(d - b) * h}" fill="#fff"/>`).join(''); };
 
   const TW = 160, TK = TW / px('turret', CR.bodyL)[0], CROWN = px('turret', CR.crownL)[1] * TK;
-  const BW = 220, WK = 90 / px('turret', CR.wall)[0], WT = px('turret', CR.wallTop)[1] * WK;
-  const basX = p => TX[p] + (p ? -1 : 1) * 165;
-  const basH = b => b > 0 ? Math.max(40, b * 5) : 0;
+  const BW = 180, WK = 90 / px('turret', CR.wall)[0], WT = px('turret', CR.wallTop)[1] * WK;
+  const basX = p => TX[p] + (p ? -1 : 1) * 290; // los van de toren, aan de kant van de strijd
+  const basH = b => b > 0 ? Math.max(24, Math.min(100, b) * EK) : 0; // zelfde schaal als de toren
   const towerTop = c => G - Math.max(0, Math.min(100, c)) * EK - CROWN;
 
   /* gravure → sepia-inkt, dunnere lijnen, uitgeknipt op papier met schaduw */
@@ -68,17 +67,17 @@ const Stage = (() => {
    <pattern id="wt${u}${p}" patternUnits="userSpaceOnUse" x="${bx - BW / 2}" y="${G - bh - WT}" width="90" height="${WT}" viewBox="${vb('turret', CR.wallTop)}" preserveAspectRatio="none">${img('turret')}</pattern></defs>`;
     if (bh) {
       o += `<g class="bas"><g filter="url(#ef${u}w)"><rect x="${bx - BW / 2}" y="${G - bh}" width="${BW}" height="${bh + 20}" fill="url(#wb${u}${p})"/><rect x="${bx - BW / 2}" y="${G - bh - WT}" width="${BW}" height="${WT}" fill="url(#wt${u}${p})"/></g>`;
-      o += `<path d="M${bx - 18} ${G - bh + 10} h36 v40 l-18 -11 l-18 11Z" fill="${col}" stroke="${S.ink}" stroke-width="${S.ow}" stroke-linejoin="round" opacity=".92"/></g>`;
-    } else o += `<g filter="url(#ef${u}w)" opacity=".85">${crop('turret', CR.chunk, bx - 60, G - 26, 50, 30)}${crop('turret', CR.brick, bx + 10, G - 20, 46, 26)}</g>`;
+      o += plaque(bx, G - bh - WT - 34, bas, col) + `</g>`;
+    } else o += plaque(bx, G - 60, 0, col) + `<g filter="url(#ef${u}w)" opacity=".85">${crop('turret', CR.chunk, bx - 60, G - 26, 50, 30)}${crop('turret', CR.brick, bx + 10, G - 20, 46, 26)}</g>`;
     o += `<g class="cit"><g filter="url(#ef${u}t)"><rect x="${x - TW / 2}" y="${top}" width="${TW}" height="${G - top + 20}" fill="url(#tb${u}${p})"/>${crop('turret', cw, x - TW / 2, ctop, TW, CROWN)}</g>`;
     const fy = ctop + 8;
     o += `<line x1="${x}" y1="${fy}" x2="${x}" y2="${fy - 80}" stroke="${S.ink}" stroke-width="${S.ow + .6}"/>`;
-    o += `<g class="cw-flag"><path d="M${x} ${fy - 80} C${x + side * 24} ${fy - 88} ${x + side * 50} ${fy - 70} ${x + side * 86} ${fy - 74} L${x + side * 66} ${fy - 62} L${x + side * 84} ${fy - 50} C${x + side * 50} ${fy - 46} ${x + side * 24} ${fy - 60} ${x} ${fy - 54}Z" fill="${col}" stroke="${S.ink}" stroke-width="${S.ow}" stroke-linejoin="round"/></g></g>`;
+    o += `<g class="cw-flag"><path d="M${x} ${fy - 80} C${x + side * 24} ${fy - 88} ${x + side * 50} ${fy - 70} ${x + side * 86} ${fy - 74} L${x + side * 66} ${fy - 62} L${x + side * 84} ${fy - 50} C${x + side * 50} ${fy - 46} ${x + side * 24} ${fy - 60} ${x} ${fy - 54}Z" fill="${col}" stroke="${S.ink}" stroke-width="${S.ow}" stroke-linejoin="round"/><text x="${x + side * 40}" y="${fy - 58}" text-anchor="middle" font-family="Georgia,serif" font-weight="bold" font-size="26" fill="#f6eedb" stroke="${S.ink}" stroke-width="1" paint-order="stroke">${Math.max(0, cit)}</text></g></g>`;
     return o;
   }
-  function treb(u, p, delay) {
-    const [pw, ph] = px('treb', CR.treb), H = 270, W = H * pw / ph;
-    return `<g transform="translate(${TREBX[p]} ${G + 6}) scale(${p ? 1 : -1} 1)"><g class="e-rock" style="--rk:${p ? 3 : -3}deg;animation-delay:${delay}s"><g filter="url(#ef${u}b)">${crop('treb', CR.treb, -W / 2, -H, W, H, cover('treb', TREB_COVER))}</g></g></g>`;
+  // naambordje met getal boven de muur
+  function plaque(x, y, v, col) {
+    return `<g class="plq"><path d="M${x - 34} ${y - 20} h68 l-8 20 l8 20 h-68 l8 -20Z" fill="#f6eedb" stroke="${S.ink}" stroke-width="${S.ow}" stroke-linejoin="round"/><rect x="${x - 26}" y="${y - 20}" width="6" height="40" fill="${col}"/><text x="${x + 4}" y="${y + 9}" text-anchor="middle" font-family="Georgia,serif" font-weight="bold" font-size="26" fill="${S.ink}">${v}</text></g>`;
   }
 
   function create(cit = [20, 20], bas = [10, 10]) {
@@ -101,7 +100,6 @@ const Stage = (() => {
     const [rw, rh] = px('ruin', CR.ruin), RW = 210;
     o += `<g transform="translate(800 712)" opacity=".9"><g filter="url(#ef${u}r)">${crop('ruin', CR.ruin, -RW / 2, -RW * rh / rw, RW, RW * rh / rw)}</g></g>`;
     o += hill('M-10 722 C250 668 520 708 800 694 S1300 658 1610 702 V900 H-10Z', s.near);
-    o += `<g class="ttreb">${treb(u, 0, 0) + treb(u, 1, -2.6)}</g>`;
     o += `<g class="et0"></g><g class="et1"></g>`;
     o += hill(`M-10 ${G} C400 ${G - 10} 1200 ${G + 8} 1610 ${G - 4} V910 H-10Z`, s.ground);
     o += `<g class="fx"></g>`;
@@ -154,7 +152,7 @@ const Stage = (() => {
   async function hit(el, p, via, at) {
     const t = el._e, u = t.u, key = at === 'bas' || (at === 'both' && t.bas[p] > 0) ? 'bas' : 'cit', [x, y] = target(el, p, key);
     if (via === 'treb' || via === 'ram') {
-      const sx = TREBX[1 - p], sy = G - 250, g = add(el, `<g filter="url(#ef${u}w)">${crop('turret', CR.chunk, -24, -18, 48, 34)}</g>`);
+      const sx = TX[1 - p], sy = towerTop(t.cit[1 - p]) - 20, g = add(el, `<g filter="url(#ef${u}w)">${crop('turret', CR.chunk, -24, -18, 48, 34)}</g>`);
       const fr = []; for (let i = 0; i <= 8; i++) { const k = i / 8; fr.push({ transform: `translate(${sx + (x - sx) * k}px,${sy + (y + 30 - sy) * k - Math.sin(k * Math.PI) * 260}px) rotate(${k * 540}deg)` }); }
       Sfx.swish();
       await play(g, fr, 640, 8); g.remove();
