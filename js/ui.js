@@ -298,7 +298,7 @@
       <ul><li>Masons, Alchemists en Barracks leveren elke beurt grondstoffen.</li><li>Schade raakt eerst je Bastion, de rest de Citadel. Directe schade gaat er recht doorheen.</li><li>Klik een kaart om te spelen. Afleggen: rechtsklik, of sleep naar het vak linksonder.</li><li>Muis even stil op een kaart (touch: lang drukken) = uitleg in woorden. Rode inkt = effect bij de vijand.</li></ul>
       <label><input type="checkbox" id="resWin"${s && s.opts.resWin ? ' checked' : ''}> variant: ook winst met 300 van elke grondstof</label>
       <div class="btns"><button data-m="ai" class="red">Tegen de computer</button><button data-m="hot">Met z'n tweeën · één scherm</button>${s && s.winner == null ? '<button data-m="back">Verder spelen</button>' : ''}</div>
-      <p class="credits">Gravures: publiek domein, Wikimedia Commons (Rijksmuseum, Pearson Scott Foresman, Viollet-le-Duc, Jost Amman, Bruegel). Zie assets/engravings/CREDITS.md.</p>`);
+      <p class="credits">Gravures: publiek domein, Wikimedia Commons (Rijksmuseum, Pearson Scott Foresman, Viollet-le-Duc, Callot). Zie assets/engravings/CREDITS.md.</p>`);
     o.querySelectorAll('[data-m]').forEach(b => b.onclick = () => {
       if (b.dataset.m === 'back') { hide('ov'); busy = wasBusy; renderHand(); return; }
       hide('ov'); start(b.dataset.m, $('resWin').checked);

@@ -39,7 +39,5 @@
 
 ## Volgende stappen
 - Gebruiker test op Pages (ook telefoon liggend).
-- Ongebruikte beelden in assets (bricklayer.png, full-siege.png, trebuchet-volley.png, war-drums.png) → evt. naar prullenbak.
-- `make_shots` vindt dit project niet als app (0 bekeken) → uitzoeken.
 - Ideeën: balans/AI, appel functie geven, online spelen.
 - Rules → events → animatie is gescheiden: online spelen kan later op `act()`.
